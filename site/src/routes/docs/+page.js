@@ -1,6 +1,6 @@
 import { redirect } from "@sveltejs/kit";
-import { resolve } from "$app/paths";
+import { docs } from "#lib/links.js";
 
 export function load() {
-  redirect(308, resolve("/docs/[slug]", { slug: "get-started" }));
+  redirect(308, docs("get-started"));
 }

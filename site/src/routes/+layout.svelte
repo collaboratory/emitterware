@@ -6,6 +6,7 @@
   import { page } from "$app/state";
   import Logo from "#lib/components/Logo.svelte";
   import { REPOSITORY } from "#lib/docs/repository.js";
+  import { docs, repl } from "#lib/links.js";
 
   let { children } = $props();
   const isIn = (route) => page.route.id?.startsWith(route);
@@ -16,11 +17,8 @@
 <header class={{ wide: isIn("/repl") }}>
   <a class="home" href={resolve("/")}><Logo /> Emitterware</a>
   <nav aria-label="Main">
-    <a
-      href={resolve("/docs/[slug]", { slug: "get-started" })}
-      aria-current={isIn("/docs") ? "true" : undefined}>Docs</a
-    >
-    <a href={resolve("/repl")} aria-current={isIn("/repl") ? "page" : undefined}>REPL</a>
+    <a href={docs("get-started")} aria-current={isIn("/docs") ? "true" : undefined}>Docs</a>
+    <a href={repl()} aria-current={isIn("/repl") ? "page" : undefined}>REPL</a>
     <a href={REPOSITORY}>GitHub</a>
   </nav>
 </header>

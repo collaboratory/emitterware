@@ -1,8 +1,8 @@
 <script>
   import { afterNavigate } from "$app/navigation";
-  import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { groups, pages } from "#lib/docs/pages.js";
+  import { docs } from "#lib/links.js";
 
   let { children } = $props();
   let isOpen = $state(false);
@@ -25,10 +25,9 @@
           <ul>
             {#each pages as { slug, title } (slug)}
               <li>
-                <a
-                  href={resolve("/docs/[slug]", { slug })}
-                  aria-current={slug === page.params.slug ? "page" : undefined}>{title}</a
-                >
+                <a href={docs(slug)} aria-current={slug === page.params.slug ? "page" : undefined}>
+                  {title}
+                </a>
               </li>
             {/each}
           </ul>

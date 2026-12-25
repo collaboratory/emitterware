@@ -1,5 +1,5 @@
 <script>
-  import { resolve } from "$app/paths";
+  import { docs } from "#lib/links.js";
 
   let { data } = $props();
   let status = $state("");
@@ -39,12 +39,12 @@
     <footer>
       <nav aria-label="Next and previous">
         {#if data.previous}
-          <a href={resolve("/docs/[slug]", { slug: data.previous.slug })}>
+          <a href={docs(data.previous.slug)}>
             <span>Previous</span>{data.previous.title}
           </a>
         {/if}
         {#if data.next}
-          <a class="next" href={resolve("/docs/[slug]", { slug: data.next.slug })}>
+          <a class="next" href={docs(data.next.slug)}>
             <span>Next</span>{data.next.title}
           </a>
         {/if}

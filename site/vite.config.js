@@ -11,8 +11,9 @@ export default defineConfig({
       compilerOptions: {
         runes: ({ filename }) => !filename.split(/[/\\]/).includes("node_modules") || undefined,
       },
-      // Set BASE_PATH to serve the site from a folder, such as "/emitterware".
-      paths: { base: process.env.BASE_PATH ?? "" },
+      // Set BASE_PATH to serve the site from a folder, such as "/emitterware". Paths are absolute,
+      // so a page also works on a host that serves it without the slash at the end.
+      paths: { base: process.env.BASE_PATH ?? "", relative: false },
       prerender: {
         // A link to the REPL holds a program after its "#", which isn't an element's id.
         handleMissingId({ path, id, message }) {

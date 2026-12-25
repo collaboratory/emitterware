@@ -1,6 +1,6 @@
 <script>
-  import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import { docs } from "#lib/links.js";
 </script>
 
 <svelte:head><title>{page.status} · Emitterware</title></svelte:head>
@@ -12,7 +12,7 @@
       ? "The address may be mistyped, or the page may have moved."
       : page.error?.message}
   </p>
-  <a class="button primary" href={resolve("/docs/[slug]", { slug: "get-started" })}>Go to the docs</a>
+  <a class="button primary" href={docs("get-started")}>Go to the docs</a>
 </main>
 
 <style>
