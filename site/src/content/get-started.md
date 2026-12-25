@@ -34,7 +34,7 @@ The [REPL](/repl) needs no setup. It runs the same source in your browser.
 npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2 ws@8
 ```
 
-That is for Node 22 or later. On Bun or Cloudflare Workers, leave out `ws`, and see [Platforms](/docs/platforms) for the server. These docs are about version 2, which starts at 2.1.0. Earlier versions work differently.
+That is for Node 22 or later. See [Bun](/docs/bun) or [Cloudflare Workers](/docs/cloudflare-workers) for those. These docs are about version 2, which starts at 2.1.0. Earlier versions work differently.
 
 ## Run the example
 
@@ -57,5 +57,5 @@ node example/client.js
 
 - [Handlers and order](/docs/handlers) covers guards, fallbacks and wildcards.
 - [Answers and errors](/docs/errors) says what the sender gets, whatever happens.
-- [Platforms](/docs/platforms) has a server for Node, Bun and Cloudflare Workers.
+- [Platforms](/docs/platforms) says what changes on Node, Bun and Cloudflare Workers.
 - [Add an input source](/docs/input-sources) connects something new to the handlers you have.

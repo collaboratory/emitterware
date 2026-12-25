@@ -18,7 +18,7 @@ export async function runInRepl(code, requests = [], { settle = 30 } = {}) {
   return events;
 }
 
-const compact = (text) => {
+export const compact = (text) => {
   try {
     return JSON.stringify(JSON.parse(text));
   } catch {

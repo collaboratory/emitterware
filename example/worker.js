@@ -8,6 +8,8 @@ const http = new HTTPProvider({ app });
 const websocket = new WebsocketServer({ app });
 
 export default {
-  fetch: (request, env, context) =>
-    isUpgrade(request) ? websocket.fetch(request, env) : http.fetch(request, env, context),
+  fetch(request, env, context) {
+    if (isUpgrade(request)) return websocket.fetch(request, env);
+    return http.fetch(request, env, context);
+  },
 };

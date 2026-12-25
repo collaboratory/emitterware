@@ -27,7 +27,7 @@ await http.listen(3000);
 npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2 ws@8
 ```
 
-That is for Node 22 or later. Bun and Cloudflare Workers have WebSockets of their own, so leave out `ws` there. [Platforms](site/src/content/platforms.md) has a server for each.
+That is for Node 22 or later. Bun and Cloudflare Workers have WebSockets of their own, so leave out `ws` there. There is a page for [Node](site/src/content/platforms/node.md), [Bun](site/src/content/platforms/bun.md) and [Cloudflare Workers](site/src/content/platforms/cloudflare-workers.md).
 
 Everything here is about version 2, which starts at 2.1.0. Earlier versions work differently.
 
@@ -69,7 +69,7 @@ pnpm site               # the website, with the docs and the REPL
 
 [tla-ts](https://github.com/aidenybai/tla-ts) runs the shipped source through every order of events within a model's bounds. Use Node 26 for it, because it takes much longer to start on older versions.
 
-[`site`](site) is a static site. It renders the Markdown files in this repository, and its REPL runs the shipped source in the browser. Examples marked `js repl` run in the tests, and have to print the `output` block below them.
+[`site`](site) is a static site. It renders the Markdown files in this repository, and its REPL runs the shipped source in the browser. Examples marked `js repl` run in the tests, and have to print the `output` block below them. Those marked `js node`, `js bun` or `js worker` run on that platform.
 
 ```shell
 pnpm --filter @emitterware/site build   # writes site/build, which any static host can serve
