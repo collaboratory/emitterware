@@ -1,10 +1,9 @@
 <script>
-  import { resolve } from "$app/paths";
   import Patchbay from "#lib/components/Patchbay.svelte";
-  import { REPOSITORY } from "#lib/docs/repository.js";
+  import { REPOSITORY, sourceURL } from "#lib/docs/repository.js";
+  import { docs, repl } from "#lib/links.js";
 
   let { data } = $props();
-  const docs = (slug) => resolve("/docs/[slug]", { slug });
 </script>
 
 <svelte:head>
@@ -24,7 +23,7 @@
     </p>
     <div class="actions">
       <a class="button primary" href={docs("get-started")}>Get started</a>
-      <a class="button" href={resolve("/repl")}>Open the REPL</a>
+      <a class="button" href={repl()}>Open the REPL</a>
     </div>
   </section>
 
@@ -107,11 +106,12 @@
 
   <section class="split">
     <div>
-      <h2>Try it on your machine</h2>
+      <h2>Install what you need</h2>
       <p>
-        The current versions are not on npm yet, so use a clone for now. You need Node 22 or later,
-        and pnpm.
+        Take <code>core</code>, and a package for each source. You need Node 22 or later. This site is
+        about version 2, which starts at 2.1.0.
       </p>
+      <p><a href={docs("get-started")}>Get started</a></p>
     </div>
     <div class="sample">{@html data.install}</div>
   </section>
@@ -121,6 +121,7 @@
   <a href={docs("roadmap")}>Roadmap</a>
   <a href={docs("changelog")}>Changelog</a>
   <a href={REPOSITORY}>GitHub</a>
+  <a href={sourceURL("LICENSE")}>MIT license</a>
 </footer>
 
 <style>

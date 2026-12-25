@@ -9,10 +9,9 @@ const setup = `const http = new HTTPServer({ app });
 new WebsocketServer({ app, server: http.server });
 await http.listen(3000);`;
 
-const install = `git clone https://github.com/collaboratory/emitterware
-cd emitterware
-pnpm install
-node example/server.js`;
+const install = `npm install @emitterware/core@2
+npm install @emitterware/http@2
+npm install @emitterware/websocket@2`;
 
 export async function load() {
   return {

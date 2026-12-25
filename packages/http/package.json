@@ -1,7 +1,23 @@
 {
   "name": "@emitterware/http",
-  "version": "2.0.0",
-  "description": "HTTP server and client for the emitterware ecosystem",
+  "version": "2.1.0",
+  "description": "HTTP server and client for Emitterware",
+  "keywords": [
+    "emitterware",
+    "http",
+    "https",
+    "server",
+    "fetch",
+    "middleware"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/collaboratory/emitterware/tree/esm/packages/http#readme",
+  "bugs": "https://github.com/collaboratory/emitterware/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collaboratory/emitterware.git",
+    "directory": "packages/http"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -22,11 +38,6 @@
   ],
   "engines": {
     "node": ">=22"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/collaboratory/emitterware.git",
-    "directory": "packages/http"
   },
   "dependencies": {
     "@emitterware/core": "workspace:^"

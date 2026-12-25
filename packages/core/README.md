@@ -1,6 +1,10 @@
 # @emitterware/core
 
-Unopinionated and simple tools for event driven architecture.
+Write a handler once, and call it from any input source.
+
+```shell
+npm install @emitterware/core@2
+```
 
 ## What is Emitterware?
 

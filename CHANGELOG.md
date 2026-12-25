@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
-This release repairs the 2021 ESM rewrite, which couldn't be installed from a clone. Versions 2.0.x were never published, so changes are listed against the code in this repository.
+This release repairs the 2021 ESM rewrite, which couldn't be installed from a clone. Versions 2.0.x were never published, so changes are listed against the code in this repository. All packages now share one version.
 
 ### Security
 
@@ -28,6 +28,7 @@ This release repairs the 2021 ESM rewrite, which couldn't be installed from a cl
 - Prefix wildcards such as `admin/*`, which the README described but nothing supported.
 - `WebsocketClient.fetch`, `listen`, `close`, `Provider`, `ifHTTP`, `ifProvider`, `convertMiddleware`, and the `./client` and `./server` entry points.
 - Types for every entry point.
+- The MIT license, for every package. Only `@emitterware/websocket` declared it.
 - Models of the core and the WebSocket protocol, checked by tla-ts.
 - A website with the docs, and a REPL that runs the packages in the browser.
 

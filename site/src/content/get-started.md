@@ -26,9 +26,19 @@ WS books -> 200 {"books":["Emma"],"via":"websocket"}
 
 `WS books` stands for the message `{"id": 1, "path": "books"}`. A leading slash is ignored, so `/books` and `books` are the same event.
 
-## Run it on your machine
+The [REPL](/repl) needs no setup. It runs the same source in your browser.
 
-The current versions are not on npm yet, and the older ones there work differently. Until they are published, use a clone. You need Node 22 or later, and pnpm.
+## Install
+
+```shell
+npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2
+```
+
+You need Node 22 or later. These docs are about version 2, which starts at 2.1.0. Earlier versions work differently.
+
+## Run the example
+
+The repository has a server and a client to try. You need pnpm:
 
 ```shell
 git clone https://github.com/collaboratory/emitterware
@@ -42,8 +52,6 @@ Then, in another terminal:
 ```shell
 node example/client.js
 ```
-
-The [REPL](/repl) needs no setup. It runs the same source in your browser.
 
 ## Next
 
