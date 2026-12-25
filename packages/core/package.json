@@ -3,7 +3,10 @@
   "version": "2.0.1",
   "description": "Unopinionated and simple tools for event driven architecture.",
   "type": "module",
-  "exports": "./src/index.js",
+  "exports": {
+    "types": "./src/index.d.ts",
+    "default": "./src/index.js"
+  },
   "files": [
     "src"
   ],
