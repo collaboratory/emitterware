@@ -2,6 +2,8 @@
 
 Write a handler once, and call it from any input source.
 
+**[Read the docs, or try it in the browser](https://collaboratory.github.io/emitterware/)**
+
 An HTTP request and a WebSocket message have the same parts: something that says what it is for, some metadata, a body, and an expected answer. Emitterware turns each into the same context, emits it as an event, and sends back what your handler returns.
 
 ```js
