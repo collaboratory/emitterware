@@ -46,7 +46,8 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const offsets = [{ strokeDashoffset: PULSE }, { strokeDashoffset: -100 }];
     const frames = isReply ? offsets.toReversed() : offsets;
-    await pulses[transport].animate(frames, { duration: 480, easing: "ease-in-out" }).finished;
+    // The cables are gone if someone leaves the page during the demo.
+    await pulses[transport]?.animate(frames, { duration: 480, easing: "ease-in-out" }).finished;
   }
 
   async function send(source) {
