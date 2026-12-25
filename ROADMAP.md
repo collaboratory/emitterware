@@ -8,10 +8,9 @@ The way there has changed. The 2018 to 2020 branches hold a full-stack framework
 
 So the direction is a small core with a strict contract, and more things that can plug into it. A change belongs here if it makes a handler work in more places, or makes the contract easier to trust.
 
-## Now: ship version 2
+## Now: release version 2
 
-1. **Release 2.1.0.** It is the first release since 2021. npm still has `core` 1.0.1, `http` 0.1.1 and `websocket` 0.0.1. The [README](README.md#release) has the steps.
-2. **Turn on the website.** CI deploys it to GitHub Pages once the repository's Pages settings have GitHub Actions as their source.
+Publish 2.1.0. It is the first release since 2021: npm still has `core` 1.0.1, `http` 0.1.1 and `websocket` 0.0.1. The [README](README.md#release) has the steps.
 
 ## Next: make the contract worth relying on
 

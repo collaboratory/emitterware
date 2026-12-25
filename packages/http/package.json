@@ -11,7 +11,7 @@
     "middleware"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/collaboratory/emitterware/tree/esm/packages/http#readme",
+  "homepage": "https://github.com/collaboratory/emitterware/tree/main/packages/http#readme",
   "bugs": "https://github.com/collaboratory/emitterware/issues",
   "repository": {
     "type": "git",

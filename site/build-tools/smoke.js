@@ -17,7 +17,7 @@ const executablePath = process.env.CHROME_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
 
 /** Runs `check` on a page of its own, and returns what went wrong. */
-async function visit(path, check) {
+async function visit(path, check, name = path) {
   const page = await browser.newPage();
   page.setDefaultTimeout(15_000);
   const problems = [];
@@ -30,13 +30,23 @@ async function visit(path, check) {
     problems.push(error.message);
   }
   await page.close();
-  console.log(`${problems.length ? "FAIL" : "ok  "} ${path}`);
+  console.log(`${problems.length ? "FAIL" : "ok  "} ${name}`);
   for (const problem of problems) console.log(`     ${problem}`);
   return problems.length;
 }
 
 const checks = [
   visit("/", (page) => page.getByText('"via":"websocket"').waitFor()),
+  visit(
+    "/",
+    async (page) => {
+      await page.getByText("Waiting for the reply").waitFor();
+      await page.getByRole("link", { name: "Docs", exact: true }).click();
+      await page.getByRole("heading", { level: 1, name: "Get started" }).waitFor();
+      await page.waitForTimeout(1_000); // The next step of the demo would have come by now.
+    },
+    "/ when left during its demo"
+  ),
   visit("/docs/get-started/", async (page) => {
     await page.getByRole("link", { name: "Open in the REPL" }).first().click();
     await page.getByText("Code from a link doesn't start by itself").waitFor();

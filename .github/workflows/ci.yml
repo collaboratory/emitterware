@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    branches: [esm]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -58,7 +58,7 @@ jobs:
         with:
           path: site/build
 
-  # Publishes the build that was just tested, and only from esm, once every check has passed.
+  # Publishes the build that was just tested, and only from main, once every check has passed.
   deploy:
     if: github.event_name == 'push'
     needs: [test, verify, site]

@@ -1,5 +1,5 @@
 export const REPOSITORY = "https://github.com/collaboratory/emitterware";
-const BRANCH = "esm";
+const BRANCH = "main";
 
 export const sourceURL = (path) => `${REPOSITORY}/blob/${BRANCH}/${path}`;
 

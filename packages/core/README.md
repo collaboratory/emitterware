@@ -13,7 +13,7 @@ Most input sources have the same parts:
 - **An input** has something that says what it is for, such as a URL, type or channel. It may also have metadata, such as headers or an id, and a body.
 - **An output** answers one input. It has a status and a body, and may have metadata.
 
-Emitterware gives them all one shape, so that one handler can serve every source. [`@emitterware/http`](https://github.com/collaboratory/emitterware/tree/esm/packages/http) and [`@emitterware/websocket`](https://github.com/collaboratory/emitterware/tree/esm/packages/websocket) are such sources, and `Provider` is the base for your own.
+Emitterware gives them all one shape, so that one handler can serve every source. [`@emitterware/http`](https://github.com/collaboratory/emitterware/tree/main/packages/http) and [`@emitterware/websocket`](https://github.com/collaboratory/emitterware/tree/main/packages/websocket) are such sources, and `Provider` is the base for your own.
 
 ## Handlers
 
@@ -81,4 +81,4 @@ const worker = new QueueWorker({ app, id: "jobs", onError: (err, ctx) => log(err
 - `Emitter` is a plain emitter, where every handler receives every event.
 - `Middleware` composes a list of handlers into one function.
 
-[SPEC.md](https://github.com/collaboratory/emitterware/blob/esm/SPEC.md) defines the exact behaviour.
+[SPEC.md](https://github.com/collaboratory/emitterware/blob/main/SPEC.md) defines the exact behaviour.
