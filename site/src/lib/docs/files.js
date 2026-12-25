@@ -1,5 +1,5 @@
 const files = import.meta.glob(
-  ["../../../../*.md", "../../../../packages/*/README.md", "../../../../site/src/content/*.md"],
+  ["../../../../*.md", "../../../../packages/*/README.md", "../../../../site/src/content/**/*.md"],
   { query: "?raw", import: "default", exhaustive: true }
 );
 // Vite shortens the path of a file that is inside the site.
