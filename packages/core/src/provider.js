@@ -4,6 +4,11 @@ import Emitterware from "./emitterware.js";
 const NOT_FOUND = { status: 404, body: "Not found" };
 const FAILED = { status: 500, body: "Internal server error" };
 
+/** Returns nothing, as anything it returned would be the response. */
+function logError(err) {
+  console.error(err);
+}
+
 /** Runs `handler` only for the provider with this id, and skips it for any other. */
 export function ifProvider(handler, id) {
   return function ifProviderMiddleware(ctx, next, eventName) {
@@ -13,7 +18,7 @@ export function ifProvider(handler, id) {
 
 /** What every input source shares: scoped handlers, and one answer for each request. */
 export class Provider {
-  constructor({ app, id, onError = (err) => console.error(err) } = {}) {
+  constructor({ app, id, onError = logError } = {}) {
     this.app = app ?? new Emitterware();
     this.id = id;
     this.onError = onError;

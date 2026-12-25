@@ -66,6 +66,18 @@ describe("Provider", () => {
     expect(answered(send)).toEqual([[503, "Later"]]);
   });
 
+  it("should not answer with what the console returns", async () => {
+    const log = vi.spyOn(console, "error").mockReturnValue("password is hunter2");
+    const { provider, request, send } = setup({ onError: undefined });
+    provider.on("a", () => {
+      throw new Error("password is hunter2");
+    });
+    await request("a");
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(answered(send)).toEqual([[500, "Internal server error"]]);
+    log.mockRestore();
+  });
+
   it("should still answer 500 when onError fails", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const { provider, request, send } = setup({
