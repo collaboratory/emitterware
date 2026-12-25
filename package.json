@@ -2,15 +2,17 @@
   "name": "@collaboratory/emitterware",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "jest": "^27.0.4"
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
   },
-  "wallaby": {
-    "autoDetect": true,
-    "env": {
-      "params": {
-        "runner": "--experimental-vm-modules"
-      }
-    }
+  "scripts": {
+    "test": "vitest run",
+    "verify": "node scripts/verify.js",
+    "check": "pnpm test && pnpm verify"
+  },
+  "devDependencies": {
+    "tla-ts": "0.0.25",
+    "vitest": "^5.1.2"
   }
 }

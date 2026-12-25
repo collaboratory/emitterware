@@ -1,15 +1,18 @@
 {
   "name": "@emitterware/core",
   "version": "2.0.1",
-  "main": "src/index.js",
+  "description": "Unopinionated and simple tools for event driven architecture.",
   "type": "module",
-  "devDependencies": {
-    "jest": "^27.0.4"
+  "exports": "./src/index.js",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
   },
-  "jest": {
-    "transform": {}
-  },
-  "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collaboratory/emitterware.git",
+    "directory": "packages/core"
   }
 }

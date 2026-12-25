@@ -1,19 +1,25 @@
 {
   "name": "@emitterware/http",
   "version": "2.0.0",
-  "main": "src/index.js",
+  "description": "HTTP server and client for the emitterware ecosystem",
   "type": "module",
-  "devDependencies": {
-    "jest": "^27.0.4"
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./server": "./src/server.js"
   },
-  "jest": {
-    "transform": {}
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
   },
-  "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collaboratory/emitterware.git",
+    "directory": "packages/http"
   },
   "dependencies": {
-    "@emitterware/core": "^2.0.0",
-    "body-parser": "^1.19.0"
+    "@emitterware/core": "workspace:^"
   }
 }

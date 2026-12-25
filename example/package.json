@@ -1,0 +1,14 @@
+{
+  "name": "@emitterware/example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node server.js",
+    "client": "node client.js"
+  },
+  "dependencies": {
+    "@emitterware/core": "workspace:^",
+    "@emitterware/http": "workspace:^",
+    "@emitterware/websocket": "workspace:^"
+  }
+}
