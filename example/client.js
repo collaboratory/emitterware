@@ -1,20 +1,25 @@
-import Emitterware from "../packages/core/src/emitterware.js"
-import { WebsocketClient } from "../packages/websocket/src/index.js";
-import { HTTPClient } from "../packages/http/src/index.js";
+import { HTTPClient } from "@emitterware/http/client";
+import { WebsocketClient } from "@emitterware/websocket/client";
 
-const app = new Emitterware();
-const ws = new WebsocketClient();
-console.log("websocket client connecting");
-ws.on("connect", async (ctx) => {
-  console.log("ws connected, sending init");
-  ctx.response = { path: "init" };
-});
+const host = `localhost:${process.env.PORT ?? 3000}`;
+const headers = { authorization: "Bearer let-me-in" };
 
-ws.on("init", async (ctx) => {
-  console.log("ws init received");
-});
+const http = new HTTPClient({ baseUrl: `http://${host}` });
+const websocket = new WebsocketClient({ url: `ws://${host}` });
+await websocket.app.promise("connect");
 
-const http = new HTTPClient();
-console.log("http client connecting")
+const show = (via, { status, body }) => console.log(via, status, body);
 
-http.request("http://localhost:3000/").pipe(app);
+show("http     ", await http.fetch("/ping"));
+show("websocket", await websocket.fetch("ping"));
+
+show("http     ", await http.fetch("/admin/books", { method: "POST" }, { title: "Persuasion" }));
+show("http     ", await http.fetch("/admin/books", { method: "POST", headers }, { title: "Persuasion" }));
+
+show("http     ", await http.fetch("/books"));
+show("websocket", await websocket.fetch("books"));
+
+show("http     ", await http.fetch("/missing"));
+show("websocket", await websocket.fetch("missing"));
+
+websocket.close();

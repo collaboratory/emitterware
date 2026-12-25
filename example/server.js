@@ -1,23 +1,10 @@
-import Emitterware from "../packages/core/src/index.js";
-import HTTPServer, {
-  httpIfMethod,
-  ifHTTP,
-} from "../packages/http/src/index.js";
-import WebsocketServer, {
-  ifWebsocket,
-} from "../packages/websocket/src/index.js";
+import { HTTPServer } from "@emitterware/http";
+import { WebsocketServer } from "@emitterware/websocket";
+import { createApp } from "./app.js";
 
-const app = new Emitterware();
-const http = new HTTPServer({ port: 3000 }, { app });
-const websocket = new WebsocketServer({ port: 3005 }, { app });
+const app = createApp();
+const http = new HTTPServer({ app });
+new WebsocketServer({ app, server: http.server }); // On the same port.
 
-const pingHandler = async (ctx) => {
-  return { response: { pong: true } };
-};
-
-// when using app.use, all HTTP methods (GET, POST, etc...) are served
-app.on("ping", pingHandler);
-
-app.on("*", async (ctx) => {
-  return { status: 404, body: "Not found" };
-});
+const { port } = await http.listen(process.env.PORT ?? 3000);
+console.log(`Listening on http://localhost:${port} and ws://localhost:${port}`);

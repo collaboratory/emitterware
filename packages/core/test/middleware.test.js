@@ -54,7 +54,7 @@ describe("Middleware", () => {
     stack.use(async (ctx, next) => {
       await next();
       const promise = next();
-      expect(promise).rejects.toThrow();
+      await expect(promise).rejects.toThrow();
     });
 
     stack.use(async (ctx, next) => {
@@ -64,13 +64,13 @@ describe("Middleware", () => {
     await stack.compose()(true);
   });
 
-  it("should handle middleware errors gracefully", () => {
+  it("should handle middleware errors gracefully", async () => {
     const stack = new Middleware();
     stack.use((ctx, next) => {
       ctx.fail();
     });
 
-    expect(stack.compose()()).rejects.toThrow();
+    await expect(stack.compose()()).rejects.toThrow();
   });
 
   it("should allow synchronous execution", async () => {
@@ -113,10 +113,49 @@ describe("Middleware", () => {
       await next();
     });
 
-    stack
-      .compose()(o)
-      .then(() => {
-        expect(o.test).toBe(7);
-      });
+    await stack.compose()(o);
+    expect(o.test).toBe(7);
+  });
+
+  it("should reject a second next() from the last handler", async () => {
+    const run = Middleware.compose([
+      async (ctx, next) => {
+        await next();
+        await next();
+      },
+    ]);
+    await expect(run({})).rejects.toThrow("next() called multiple times");
+  });
+
+  it("should keep a downstream value when a handler only awaits next()", async () => {
+    const guard = async (ctx, next) => {
+      await next();
+    };
+    await expect(Middleware.compose([guard, () => "books"])({})).resolves.toBe("books");
+  });
+
+  it("should prefer the value of the outermost handler", async () => {
+    const wrap = async (ctx, next) => `<${await next()}>`;
+    await expect(Middleware.compose([wrap, () => "books"])({})).resolves.toBe("<books>");
+  });
+
+  it("should let a handler recover from a downstream error", async () => {
+    const recover = async (ctx, next) => {
+      try {
+        await next();
+      } catch {
+        ctx.recovered = true;
+      }
+    };
+    const fail = () => {
+      throw new Error("failed");
+    };
+    const ctx = {};
+    await expect(Middleware.compose([recover, fail])(ctx)).resolves.toBe(undefined);
+    expect(ctx.recovered).toBe(true);
+  });
+
+  it("should return a promise for an empty stack", async () => {
+    await expect(Middleware.compose([])({})).resolves.toBe(undefined);
   });
 });
