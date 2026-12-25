@@ -4,106 +4,77 @@ Unopinionated and simple tools for event driven architecture.
 
 ## What is Emitterware?
 
-Emitterware is an attempt to standardize JavaScript input/output services by standardizing their commonalities:
+Most input sources have the same parts:
 
-1. An event is initialized from some input source 2. This input includes some piece of information to identify the purpose of the request (URL, type, channel, etc...) 3. This input may include some request metadata (headers, request identifier) 4. This input may include a payload (plaintext, JSON, formdata)
-2. Output confirming the request or providing requested data is desirable 3. This output includes a request identifier 4. This output may include some response metadata (headers, session identifier)
+- **An input** has something that says what it is for, such as a URL, type or channel. It may also have metadata, such as headers or an id, and a body.
+- **An output** answers one input. It has a status and a body, and may have metadata.
 
-If you need to provide the same output for multiple input sources, standardizing the input will enable you to use the same event handlers across multiple input sources.
+Emitterware gives them all one shape, so that one handler can serve every source. [`@emitterware/http`](https://github.com/collaboratory/emitterware/tree/esm/packages/http) and [`@emitterware/websocket`](https://github.com/collaboratory/emitterware/tree/esm/packages/websocket) are such sources, and `Provider` is the base for your own.
 
-## Example Middleware
+## Handlers
 
-`handlers/books/index.js`
+A handler takes a context, and returns the response. An object made only of `status`, `headers` and `body` is a full response. Anything else is the body of a 200.
 
 ```js
 export async function getBooks(ctx) {
   const { conditions = {} } = ctx.body;
-  const books = await Books.where(conditions).fetchAll();
-  return { books };
+  return { books: await Books.where(conditions).fetchAll() };
 }
-```
 
-`handlers/http/spa.js`
-
-```js
-import fs from "fs";
-const template = fs.readFileSync("./template.html");
-export async function spaHandler(ctx) {
-  const { head, body } = await handleSSR(ctx);
-  return {
-    body: template.replace("%head%", head).replace("%body%", body),
-  };
-}
-```
-
-`handlers/auth/http.js`
-
-```js
-import Users from "../models/users";
-export async function httpAuth(ctx, next) {
-  const { user_id } = ctx.session;
-  ctx.user = user_id && (await Users.findById(user_id));
-  if (!ctx.user) {
-    return {
-      status: 401,
-      body: "Not authorized",
-    };
-  }
+export async function requireUser(ctx, next) {
+  ctx.user = await Users.findByToken(ctx.headers.authorization);
+  if (!ctx.user) return { status: 401, body: "Not authorized" };
   await next();
 }
 ```
 
-`handlers/auth/websocket.js`
+## Events
+
+Handlers run in the order you add them, so put guards first and fallbacks last.
 
 ```js
-import Users from "../models/users";
-export async function websocketAuth(ctx, next) {
-  const { user_id } = ctx.request;
-  ctx.user = user_id && (await Users.findById(user_id));
-  if (!ctx.user) {
-    return {
-      status: 401,
-      body: "Not authorized",
-    };
-  }
-  await next();
-}
-```
-
-## Example Server
-
-`server.js`
-
-```js
-import Emitterware from "@emitterware/core";
-import HTTPServer, { httpIfMethod, ifHTTP } from "@emitterware/http";
-import WebsocketServer, { ifWebsocket } from "@emitterware/websocket";
-import sessionHandler from "@emitterware/session";
-
-import spaHandler from "./handlers/http/spa";
-import bodyParser from "./handlers/http/bodyParser";
-import httpAuth from "./handlers/auth/http";
-import websocketAuth from "./handlers/auth/websocket";
-import websocketError from "./handlers/websocket/error";
-import booksHandler from "./handlers/books";
+import { Emitterware } from "@emitterware/core";
 
 const app = new Emitterware();
-const http = new HTTPServer({ app });
-const websocket = new WebsocketServer({ app });
 
-http.use("*", sessionHandler);
+app.on("protected/*", requireUser);
+app.on("protected/books", getBooks);
+app.on("*", () => ({ status: 404, body: "Not found" }));
 
-// when using app.use, all HTTP methods (GET, POST, etc...) are served
-app.use("ping", pingHandler);
-
-// the http provider exports the httpIfMethod to customize this behavior
-app.use("books", httpIfMethod("GET", booksHandler));
-
-// or handlers can be specifically registered with providers
-http.use("/protected/*", httpAuth);
-websocket.use("/protected/*", websocketAuth);
-app.use("/protected/profile", profileHandler);
-
-// wildcard handlers are supported on all providers
-app.use("*", [ifWebsocket(websocketError), ifHTTP(spaHandler)]);
+await app.emit("protected/books", { headers: {}, body: {} }); // { status: 401, ... }
 ```
+
+- `app.on(name, handler | handlers, priority = 0)` adds handlers. Lower priorities run first.
+- `app.off(name, handler)` removes one. Leave out the handler to remove them all.
+- `app.promise(name, filter, timeout = 10000)` resolves with the next matching context, without keeping it from its handlers.
+- `attachEmitter(from, to, name = "*")` forwards events to another Emitterware, and `detachEmitter` stops it.
+
+## Your own input source
+
+A provider turns each input into a context, and hands it to `handle`, which emits it and answers once.
+
+```js
+import { Provider, createContext } from "@emitterware/core";
+
+class QueueWorker extends Provider {
+  receive(job) {
+    const ctx = createContext(
+      { provider: this.id, protocol: "queue", id: job.id, path: job.name, body: job.data },
+      { send: (response) => job.finish(response) }
+    );
+    return this.handle(ctx);
+  }
+}
+
+const worker = new QueueWorker({ app, id: "jobs", onError: (err, ctx) => log(err, ctx.path) });
+```
+
+`worker.on` adds a handler that runs only for this provider's events, while `app.on` serves every provider.
+
+## Also included
+
+- `Observable` wraps plain data, and emits `change` with a patch for each write, at any depth.
+- `Emitter` is a plain emitter, where every handler receives every event.
+- `Middleware` composes a list of handlers into one function.
+
+[SPEC.md](https://github.com/collaboratory/emitterware/blob/esm/SPEC.md) defines the exact behaviour.
