@@ -1,0 +1,158 @@
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#ffffff, #101319);
+  --surface: light-dark(#f5f6f8, #181c24);
+  --line: light-dark(#dfe2e8, #2b313c);
+  --ink: light-dark(#14171f, #e8ebf0);
+  --muted: light-dark(#596172, #9ba4b4);
+
+  /* One colour for each transport, wherever it appears. */
+  --http: light-dark(#1f4fd8, #8eacff);
+  --websocket: light-dark(#c8380f, #ff9068);
+  --http-tint: light-dark(#edf2ff, #1a2338);
+  --websocket-tint: light-dark(#fff0ea, #33201a);
+
+  --failure: light-dark(#b3261e, #ff9d94);
+
+  /* Syntax, for the docs (docs/highlight.js) and for the editor (repl/monaco.js). */
+  --code-foreground: var(--ink);
+  --code-background: var(--surface);
+  --code-token-keyword: light-dark(#7a2e8f, #d7a0e8);
+  --code-token-string: light-dark(#17663a, #8fd3a3);
+  --code-token-string-expression: light-dark(#17663a, #8fd3a3);
+  --code-token-constant: light-dark(#94500a, #efb981);
+  --code-token-function: light-dark(#0f5c7a, #84cbe8);
+  --code-token-parameter: var(--ink);
+  --code-token-punctuation: light-dark(#4c5566, #b0b8c6);
+  --code-token-comment: light-dark(#626b7b, #8f98a8);
+  --code-token-link: var(--ink);
+
+  --sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius: 8px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --header: 3.75rem;
+  --page: 84rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--header) + 1.25rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--sans);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  font-variant-ligatures: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--http);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--ink);
+  font-weight: 550;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  border-color: var(--muted);
+}
+
+.button.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--background);
+}
+
+.button.primary:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--background));
+}
+
+.button.small {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+}
+
+[data-transport="http"] {
+  --transport: var(--http);
+  --transport-tint: var(--http-tint);
+}
+
+[data-transport="websocket"] {
+  --transport: var(--websocket);
+  --transport-tint: var(--websocket-tint);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -2,6 +2,10 @@
 
 HTTP server and client for [Emitterware](https://github.com/collaboratory/emitterware).
 
+```shell
+npm install @emitterware/core@2 @emitterware/http@2
+```
+
 ## Server
 
 ```js

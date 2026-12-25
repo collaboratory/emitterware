@@ -4,3 +4,5 @@
 coverage/
 *_TTrace_*
 .tlacache/
+site/.svelte-kit/
+site/build/

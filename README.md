@@ -19,17 +19,25 @@ await http.listen(3000);
 
 `GET /books` and the message `{"id": 1, "path": "books"}` now run the same handler.
 
+## Install
+
+```shell
+npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2
+```
+
+You need Node 22 or later. Everything here is about version 2, which starts at 2.1.0. Earlier versions work differently.
+
 | Package | What it does |
 | --- | --- |
 | [`@emitterware/core`](packages/core) | Events with middleware, the context, and the base of every provider |
 | [`@emitterware/http`](packages/http) | HTTP server and client |
 | [`@emitterware/websocket`](packages/websocket) | WebSocket server and client |
 
-[SPEC.md](SPEC.md) defines how they behave, and [ROADMAP.md](ROADMAP.md) says where they are going. The versions in this repository are not on npm yet.
+[SPEC.md](SPEC.md) defines how they behave, and [ROADMAP.md](ROADMAP.md) says where they are going.
 
 ## Try it
 
-You need Node 22 or later, and pnpm.
+The [example](example) is one app, served over HTTP and WebSocket. It needs a clone and pnpm.
 
 ```shell
 pnpm install
@@ -48,6 +56,28 @@ node example/client.js
 pnpm test               # tests
 pnpm verify             # model checks the source with tla-ts
 pnpm verify --mutants   # checks that the models catch known defects
+pnpm site               # the website, with the docs and the REPL
 ```
 
 [tla-ts](https://github.com/aidenybai/tla-ts) runs the shipped source through every order of events within a model's bounds. Use Node 26 for it, because it takes much longer to start on older versions.
+
+[`site`](site) is a static site. It renders the Markdown files in this repository, and its REPL runs the shipped source in the browser. Examples marked `js repl` run in the tests, and have to print the `output` block below them.
+
+```shell
+pnpm --filter @emitterware/site build   # writes site/build, which any static host can serve
+pnpm --filter @emitterware/site smoke   # opens the result in Chrome
+```
+
+Set `BASE_PATH` for both if the site is served from a folder, such as `/emitterware`. CI does so, and deploys each push to `esm` to GitHub Pages once every check has passed.
+
+## Release
+
+1. Set the same version in every `packages/*/package.json`, and give it a section in [CHANGELOG.md](CHANGELOG.md).
+2. Merge that into `esm`.
+3. Publish a GitHub release whose tag is the version, such as `v2.1.0`. A pre-release goes to npm under the `next` tag.
+
+[publish.yml](.github/workflows/publish.yml) then runs the tests and models, and publishes to npm. It uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no token to look after. Each package's settings on npm have to name `collaboratory/emitterware` and `publish.yml`, and allow `npm publish`.
+
+## License
+
+[MIT](LICENSE)

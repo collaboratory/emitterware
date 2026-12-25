@@ -1,3 +1,9 @@
 packages:
   - "packages/*"
   - "example"
+  - "site"
+
+overrides:
+  # monaco-editor asks for a version with known vulnerabilities, but uses a copy of its own,
+  # without the option that they are in (SAFE_FOR_TEMPLATES). This only affects audits.
+  dompurify: ^3.5.0

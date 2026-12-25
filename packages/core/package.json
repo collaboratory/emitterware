@@ -1,18 +1,32 @@
 {
   "name": "@emitterware/core",
-  "version": "2.0.1",
-  "description": "Unopinionated and simple tools for event driven architecture.",
+  "version": "2.1.0",
+  "description": "Write a handler once, and call it from any input source. Events with middleware, a shared context, and the base for new sources.",
+  "keywords": [
+    "emitterware",
+    "events",
+    "middleware",
+    "event-driven",
+    "handlers",
+    "provider"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/collaboratory/emitterware/tree/esm/packages/core#readme",
+  "bugs": "https://github.com/collaboratory/emitterware/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collaboratory/emitterware.git",
+    "directory": "packages/core"
+  },
   "type": "module",
-  "exports": "./src/index.js",
+  "exports": {
+    "types": "./src/index.d.ts",
+    "default": "./src/index.js"
+  },
   "files": [
     "src"
   ],
   "engines": {
     "node": ">=22"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/collaboratory/emitterware.git",
-    "directory": "packages/core"
   }
 }
