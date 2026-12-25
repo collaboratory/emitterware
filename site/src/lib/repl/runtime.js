@@ -9,8 +9,8 @@ const AsyncFunction = (async () => {}).constructor;
 
 function require(name) {
   if (!Object.hasOwn(modules, name)) {
-    const available = Object.keys(modules).filter((key) => key.split("/").length === 2);
-    throw new Error(`"${name}" isn't available here. You can import ${available.join(", ")}.`);
+    const available = Object.keys(modules).join(", ");
+    throw new Error(`"${name}" isn't available here. You can import ${available}.`);
   }
   return { __esModule: true, ...modules[name] };
 }

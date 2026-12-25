@@ -1,7 +1,8 @@
 import net from "node:net";
 import { vi } from "vitest";
 import { Emitterware } from "@emitterware/core";
-import HTTPServer, { convertMiddleware, ifHTTP, ifHTTPMethod } from "../src/index.js";
+import { ifHTTP, ifHTTPMethod } from "../src/index.js";
+import { HTTPServer, convertMiddleware } from "../src/node.js";
 
 const servers = [];
 async function serve(options = {}) {
@@ -126,22 +127,36 @@ describe("HTTPServer requests", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it("should apply the limit to a body with no declared length", async () => {
-    const { http, port } = await serve({ bodyLimit: 10 });
-    http.on("*", () => "accepted");
-    const reply = await new Promise((resolve, reject) => {
-      const socket = net.connect(port, "localhost", () =>
-        socket.write(
-          "POST / HTTP/1.1\r\nhost: localhost\r\ntransfer-encoding: chunked\r\n\r\n" +
-            "14\r\n01234567890123456789\r\n0\r\n\r\n"
-        )
-      );
-      let text = "";
-      socket.on("data", (data) => (text += data));
-      socket.on("close", () => resolve(text));
+  /** Sends text as it is, and resolves with the reply once the server ends the connection. */
+  const send = (port, text) =>
+    new Promise((resolve, reject) => {
+      const socket = net.connect(port, "localhost", () => socket.write(text));
+      let reply = "";
+      socket.on("data", (data) => (reply += data));
+      socket.on("close", () => resolve(reply));
       socket.on("error", reject);
     });
+
+  it.each([
+    ["declared", "content-length: 1000\r\n\r\n01234567890123456789"],
+    ["undeclared", "transfer-encoding: chunked\r\n\r\n14\r\n01234567890123456789\r\n"],
+  ])("should end the connection of a body over the limit, %s and unfinished", async (_, body) => {
+    const { port } = await serve({ bodyLimit: 10 });
+    const reply = await send(port, `POST / HTTP/1.1\r\nhost: localhost\r\n${body}`);
     expect(reply).toMatch(/^HTTP\/1\.1 413 /);
+  });
+
+  it("should take the path from the target alone, and the protocol from the server", async () => {
+    const { http, port } = await serve();
+    http.on("*", ({ protocol, path, query }) => ({ body: [protocol, path, query] }));
+    const get = async (target, host) => {
+      const reply = await send(port, `GET ${target} HTTP/1.1\r\nhost: ${host}\r\nconnection: close\r\n\r\n`);
+      return JSON.parse(reply.split("\r\n\r\n")[1]);
+    };
+    expect(await get("/a?b=1", "x/admin?")).toEqual(["http", "/a", { b: "1" }]);
+    expect(await get("https://elsewhere:1/a?b=1", "localhost")).toEqual(["http", "/a", { b: "1" }]);
+    expect(await get("//a", "localhost")).toEqual(["http", "//a", {}]);
+    expect((await get("ftp://elsewhere/a", "localhost"))[0]).toBe("http");
   });
 });
 

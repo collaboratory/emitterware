@@ -1,0 +1,6 @@
+{
+  "name": "emitterware-example",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "dev": { "port": 3000 }
+}

@@ -1,5 +1,5 @@
-import { HTTPClient } from "@emitterware/http/client";
-import { WebsocketClient } from "@emitterware/websocket/client";
+import { HTTPClient } from "@emitterware/http";
+import { WebsocketClient } from "@emitterware/websocket";
 
 const host = `localhost:${process.env.PORT ?? 3000}`;
 const headers = { authorization: "Bearer let-me-in" };

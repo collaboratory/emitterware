@@ -11,7 +11,7 @@ await http.listen(3000);`;
 
 const install = `npm install @emitterware/core@2
 npm install @emitterware/http@2
-npm install @emitterware/websocket@2`;
+npm install @emitterware/websocket@2 ws@8`;
 
 export async function load() {
   return {

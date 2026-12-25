@@ -34,6 +34,7 @@ export function createContext(request, { send, isAnswered = () => false }) {
     query: {},
     headers: {},
     body: {},
+    env: {},
     expectsResponse: true,
     ...request,
     response: null,

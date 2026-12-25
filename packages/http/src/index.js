@@ -1,8 +1,2 @@
-export {
-  default,
-  default as HTTPServer,
-  convertMiddleware,
-  ifHTTP,
-  ifHTTPMethod,
-} from "./server.js";
-export { default as HTTPClient } from "./client.js";
+export { HTTPProvider, ifHTTP, ifHTTPMethod } from "./provider.js";
+export { HTTPClient } from "./client.js";

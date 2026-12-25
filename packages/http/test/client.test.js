@@ -1,5 +1,4 @@
 import http from "node:http";
-import { Writable } from "node:stream";
 import { vi } from "vitest";
 import { Emitterware } from "@emitterware/core";
 import { HTTPClient } from "../src/index.js";
@@ -101,12 +100,7 @@ describe("HTTPClient", () => {
 
   it("should pipe the body where a status handler asks", async () => {
     const chunks = [];
-    const destination = new Writable({
-      write(chunk, _, done) {
-        chunks.push(chunk);
-        done();
-      },
-    });
+    const destination = new WritableStream({ write: (chunk) => void chunks.push(chunk) });
     const client = new HTTPClient({ baseUrl });
     client.app.on("status", (ctx) => {
       ctx.pipeTo = destination;

@@ -18,7 +18,7 @@ An object with any other key is a body. So `{ status: "active", name: "Jane" }` 
 `onError` receives each error with its context. By default, it logs the error. The sender never sees the details.
 
 ```js repl
-import { HTTPServer } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
 
 const http = new HTTPServer({
   onError(err, ctx) {
@@ -55,7 +55,7 @@ A WebSocket message without an `id` is a notification. Its sender isn't waiting,
 `ctx.respond(result)` answers at once, and the handler can go on working. It returns false if there was an answer already.
 
 ```js repl
-import { HTTPServer } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
 
 const http = new HTTPServer();
 

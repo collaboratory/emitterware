@@ -1,9 +1,6 @@
 import http from "node:http";
-import { Provider } from "@emitterware/core";
 import { WebSocketServer } from "ws";
-import { receive } from "./messages.js";
-
-const MEBIBYTE = 1024 * 1024;
+import { WebsocketProvider } from "./provider.js";
 
 function createServer() {
   return http.createServer((request, response) => {
@@ -11,25 +8,26 @@ function createServer() {
   });
 }
 
-export class WebsocketServer extends Provider {
+/** Serves a `WebsocketProvider` with the "ws" package, as Node has no server of its own. */
+export class WebsocketServer extends WebsocketProvider {
   /**
    * @param options.server an HTTP server to share, such as `new HTTPServer().server`
-   * Any other option goes to the `WebSocketServer` of the "ws" package.
+   * Any option that isn't named here goes to the `WebSocketServer` of the "ws" package.
    */
   constructor({
     app,
     onError,
-    id = "websocket",
+    id,
+    maxPayload,
     port = 3005,
     hostname = "localhost",
-    maxPayload = MEBIBYTE,
     server,
     ...config
   } = {}) {
-    super({ app, id, onError });
+    super({ app, id, onError, maxPayload });
     Object.assign(this, { port, hostname, ownsServer: !server });
     this.http = server || createServer();
-    this.server = new WebSocketServer({ ...config, maxPayload, server: this.http });
+    this.server = new WebSocketServer({ ...config, maxPayload: this.maxPayload, server: this.http });
     this.server.on("connection", this.connectionHandler);
     // "ws" repeats the errors of the HTTP server. listen() reports those before it is ready.
     this.server.on("error", (err) => this.http.listening && console.error(err));
@@ -56,14 +54,6 @@ export class WebsocketServer extends Provider {
   connectionHandler = (sock, { headers }) => {
     // "ws" closes the socket on a protocol error. Unheard, the error would end the process.
     sock.on("error", () => {});
-    sock.on("message", (data) => receive(this, sock, data, { headers }));
-  };
-}
-export default WebsocketServer;
-
-/** Runs `handler` for WebSocket messages only. */
-export function ifWebsocket(handler) {
-  return function ifWebsocketMiddleware(ctx, next, eventName) {
-    return ctx.protocol === "websocket" ? handler(ctx, next, eventName) : next();
+    sock.on("message", (data) => this.receive(sock, data, { headers }));
   };
 }

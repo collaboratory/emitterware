@@ -20,7 +20,7 @@ Each handler decides whether the next one runs, by calling `next()`. So a guard 
 
 ```js repl
 import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
 
 const app = new Emitterware();
 
@@ -53,7 +53,7 @@ Code after `await next()` runs once the rest of the chain is done.
 
 ```js repl
 import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
 
 const app = new Emitterware();
 

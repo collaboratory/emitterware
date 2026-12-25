@@ -6,3 +6,4 @@ coverage/
 .tlacache/
 site/.svelte-kit/
 site/build/
+.wrangler/

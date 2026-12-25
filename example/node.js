@@ -1,5 +1,5 @@
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketServer } from "@emitterware/websocket";
+import { HTTPServer } from "@emitterware/http/node";
+import { WebsocketServer } from "@emitterware/websocket/node";
 import { createApp } from "./app.js";
 
 const app = createApp();

@@ -1,18 +1,14 @@
 import * as core from "@emitterware/core";
 import * as http from "@emitterware/http";
-import * as httpClient from "@emitterware/http/client";
-import * as httpServer from "@emitterware/http/server";
 import * as websocket from "@emitterware/websocket";
-import * as websocketClient from "@emitterware/websocket/client";
-import * as websocketServer from "@emitterware/websocket/server";
+import * as httpServer from "../network/http.js";
+import * as websocketServer from "../network/websocket-server.js";
 
-/** What code in the REPL can import. */
+/** What code in the REPL can import. All but the network is the packages' own source. */
 export const modules = {
   "@emitterware/core": core,
   "@emitterware/http": http,
-  "@emitterware/http/client": httpClient,
-  "@emitterware/http/server": httpServer,
+  "@emitterware/http/node": httpServer,
   "@emitterware/websocket": websocket,
-  "@emitterware/websocket/client": websocketClient,
-  "@emitterware/websocket/server": websocketServer,
+  "@emitterware/websocket/node": websocketServer,
 };

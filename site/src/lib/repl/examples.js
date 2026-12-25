@@ -1,6 +1,6 @@
 const setup = `import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketServer } from "@emitterware/websocket";
+import { HTTPServer } from "@emitterware/http/node";
+import { WebsocketServer } from "@emitterware/websocket/node";
 
 const app = new Emitterware();
 `;
@@ -76,8 +76,10 @@ await http.listen(3000);
     id: "clients",
     title: "Clients",
     code: `import { Emitterware } from "@emitterware/core";
-import { HTTPClient, HTTPServer } from "@emitterware/http";
-import { WebsocketClient, WebsocketServer } from "@emitterware/websocket";
+import { HTTPClient } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
+import { WebsocketClient } from "@emitterware/websocket";
+import { WebsocketServer } from "@emitterware/websocket/node";
 
 const app = new Emitterware();
 app.on("greet", ({ body }) => ({ hello: body.name ?? "stranger" }));
@@ -96,7 +98,8 @@ console.log("websocket", viaSocket.status, viaSocket.body);
   {
     id: "push",
     title: "Messages from the server",
-    code: `import { WebsocketClient, WebsocketServer } from "@emitterware/websocket";
+    code: `import { WebsocketClient } from "@emitterware/websocket";
+import { WebsocketServer } from "@emitterware/websocket/node";
 
 const server = new WebsocketServer();
 
@@ -126,7 +129,7 @@ console.log(body);
     id: "queue",
     title: "Your own input source",
     code: `import { Emitterware, Provider, createContext } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
 
 class QueueWorker extends Provider {
   receive(job) {

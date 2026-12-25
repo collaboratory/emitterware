@@ -17,4 +17,3 @@ export class WebsocketClient extends Provider {
   send(message: any): void;
   close(code?: number, reason?: string): void;
 }
-export default WebsocketClient;

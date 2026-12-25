@@ -8,7 +8,7 @@ A provider turns each input into a context, and passes it to `handle`. That emit
 
 ```js repl
 import { Emitterware, Provider, createContext } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
+import { HTTPServer } from "@emitterware/http/node";
 
 class QueueWorker extends Provider {
   receive(job) {

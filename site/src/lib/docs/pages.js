@@ -8,6 +8,7 @@ export const groups = [
       guide("get-started", "Get started"),
       guide("handlers", "Handlers and order"),
       guide("errors", "Answers and errors"),
+      guide("platforms", "Platforms"),
       guide("input-sources", "Add an input source"),
       guide("verification", "How it is checked"),
     ],

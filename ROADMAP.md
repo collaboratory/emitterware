@@ -22,6 +22,8 @@ Publish 2.1.0. It is the first release since 2021: npm still has `core` 1.0.1, `
 
 ## Later
 
+- **JSON-RPC 2.0** as a protocol for sockets and queues, so that existing clients can call the same handlers.
+- **Idle sockets on Cloudflare.** A Durable Object can sleep while its sockets stay open. `WebsocketProvider.receive` should fit that, but nothing tests it.
 - **Observables over a socket.** Both halves exist. A patch first has to say whether it replaces an object or changes part of it: `{ a: { b: 1 } }` can mean either today.
 - **Sessions and cookies**, which older READMEs promised as `@emitterware/session`.
 - **WebSocket upkeep**: heartbeats, reconnecting, and an allowlist of origins. Until then, check `ctx.headers.origin` if you authenticate sockets by cookie.

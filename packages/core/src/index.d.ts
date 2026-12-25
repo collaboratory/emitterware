@@ -43,7 +43,9 @@ export interface Context {
   readonly responded: boolean;
   /** Answers now. Resolves to false if there was an answer already. */
   respond(result?: ResponseLike): Promise<boolean>;
-  /** The transport's own objects: `{ req, res }` or `{ sock }`. */
+  /** What the platform passed with the request, such as the bindings on Workers. */
+  env: any;
+  /** The platform's own objects, such as `{ request }` or `{ sock }`. */
   raw(): any;
   /** Handlers may add to the context, for those that run after them. */
   [key: string]: any;

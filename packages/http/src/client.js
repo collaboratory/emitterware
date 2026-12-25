@@ -22,13 +22,6 @@ async function decode(response) {
   }
 }
 
-async function pipe(response, destination) {
-  if (!response.body) return;
-  if (destination instanceof WritableStream) return response.body.pipeTo(destination);
-  const { pipeline } = await import("node:stream/promises");
-  return pipeline(response.body, destination);
-}
-
 /**
  * Makes requests with `fetch`, and emits each one's progress: "status" once the headers
  * arrive, then either "response" or "error".
@@ -90,7 +83,7 @@ export class HTTPClient {
         await response.body?.cancel();
         throw new DOMException("The request was aborted", "AbortError");
       }
-      if (ctx.pipeTo) await pipe(response, ctx.pipeTo);
+      if (ctx.pipeTo) await response.body?.pipeTo(ctx.pipeTo);
       else ctx.response.body = await decode(response);
     } catch (error) {
       ctx.error = error;
@@ -102,4 +95,3 @@ export class HTTPClient {
     await app.emit(ctx.requestId, ctx);
   }
 }
-export default HTTPClient;

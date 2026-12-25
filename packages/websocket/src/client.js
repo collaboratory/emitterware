@@ -9,6 +9,7 @@ export class WebsocketClient extends Provider {
   constructor({ url = "ws://localhost:3005/", protocols, app, onError, id = "ws.client" } = {}) {
     super({ app, id, onError });
     this.client = new WebSocket(url, protocols);
+    this.client.binaryType = "arraybuffer";
     this.client.addEventListener("open", this.openHandler);
     this.client.addEventListener("message", this.messageHandler);
     this.client.addEventListener("close", ({ code, reason }) =>
@@ -61,4 +62,3 @@ export class WebsocketClient extends Provider {
     if (id !== undefined) await this.app.emit(id, ctx);
   };
 }
-export default WebsocketClient;

@@ -1,38 +1,31 @@
-import { spawn } from "node:child_process";
+import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { startProcess, startWorker } from "../../test/platforms/start.js";
 
-const start = (script, env) => {
-  const child = spawn(process.execPath, [fileURLToPath(new URL(`../${script}`, import.meta.url))], {
-    env: { ...process.env, ...env },
-  });
-  let output = "";
-  child.stdout.on("data", (data) => (output += data));
-  child.stderr.on("data", (data) => (output += data));
-  const exit = new Promise((resolve) => child.on("exit", (code) => resolve({ code, output })));
-  return { child, exit };
-};
+const script = (name) => new URL(`../${name}`, import.meta.url);
 
-it("should run as the README says", async () => {
-  const server = start("server.js", { PORT: 0 });
-  const port = await new Promise((resolve, reject) => {
-    server.child.stdout.on("data", (data) => {
-      const match = String(data).match(/http:\/\/localhost:(\d+)/);
-      if (match) resolve(match[1]);
-    });
-    server.exit.then(({ output }) => reject(new Error(output)));
-  });
-
-  const { code, output } = await start("client.js", { PORT: port }).exit;
-  server.child.kill();
-  expect(output.trim().split("\n")).toEqual([
-    "http      200 { pong: true }",
-    "websocket 200 { pong: true }",
-    "http      401 Not authorized",
-    "http      201 { id: 2, title: 'Persuasion' }",
-    "http      200 { books: [ { id: 1, title: 'Emma' }, { id: 2, title: 'Persuasion' } ] }",
-    "websocket 200 { books: [ { id: 1, title: 'Emma' }, { id: 2, title: 'Persuasion' } ] }",
-    "http      404 <h1>No such page</h1>",
-    "websocket 404 Not found",
-  ]);
-  expect(code).toBe(0);
+it.each([
+  ["Node", () => startProcess("node", script("node.js"), { PORT: 0 })],
+  ["Bun", () => startProcess("bun", script("bun.js"), { PORT: 0 })],
+  ["Cloudflare Workers", () => startWorker(script("worker.js"))],
+])("should run on %s as the README says", { timeout: 30_000 }, async (_, start) => {
+  const { url, close } = await start();
+  try {
+    const env = { ...process.env, PORT: new URL(url).port };
+    const client = [fileURLToPath(script("client.js"))];
+    const { stdout } = await promisify(execFile)(process.execPath, client, { env });
+    expect(stdout.trim().split("\n")).toEqual([
+      "http      200 { pong: true }",
+      "websocket 200 { pong: true }",
+      "http      401 Not authorized",
+      "http      201 { id: 2, title: 'Persuasion' }",
+      "http      200 { books: [ { id: 1, title: 'Emma' }, { id: 2, title: 'Persuasion' } ] }",
+      "websocket 200 { books: [ { id: 1, title: 'Emma' }, { id: 2, title: 'Persuasion' } ] }",
+      "http      404 <h1>No such page</h1>",
+      "websocket 404 Not found",
+    ]);
+  } finally {
+    await close();
+  }
 });

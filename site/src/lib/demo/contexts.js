@@ -1,7 +1,7 @@
 import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketServer } from "@emitterware/websocket";
+import { HTTPServer } from "../network/http.js";
 import { WebSocket, fetch } from "../network/index.js";
+import { WebsocketServer } from "../network/websocket-server.js";
 import { inspect } from "../repl/inspect.js";
 
 const FIELDS = ["protocol", "method", "path", "body", "expectsResponse"];

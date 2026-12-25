@@ -1,6 +1,6 @@
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketServer } from "@emitterware/websocket";
+import { HTTPServer } from "../network/http.js";
 import { WebSocket, fetch } from "../network/index.js";
+import { WebsocketServer } from "../network/websocket-server.js";
 import { app } from "./app.js";
 
 /** Serves the app on the network in memory, and returns a function to send with each transport. */
