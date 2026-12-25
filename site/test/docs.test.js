@@ -20,6 +20,12 @@ describe("examples in the docs", () => {
   });
 });
 
+describe("the platforms page", () => {
+  it.each(["node", "bun", "worker"])("shows example/%s.js, which has a test", (name) => {
+    expect(read("site/src/content/platforms.md")).toContain(read(`example/${name}.js`));
+  });
+});
+
 describe("links in the docs", () => {
   it.each(pages)("$slug links to files that exist", async ({ source }) => {
     const { html } = await renderMarkdown(read(source), { source, base: "" });

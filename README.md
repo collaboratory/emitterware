@@ -8,8 +8,8 @@ An HTTP request and a WebSocket message have the same parts: something that says
 
 ```js
 import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketServer } from "@emitterware/websocket";
+import { HTTPServer } from "@emitterware/http/node";
+import { WebsocketServer } from "@emitterware/websocket/node";
 
 const app = new Emitterware();
 app.on("books", () => ({ books: ["Emma"] }));
@@ -24,16 +24,18 @@ await http.listen(3000);
 ## Install
 
 ```shell
-npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2
+npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2 ws@8
 ```
 
-You need Node 22 or later. Everything here is about version 2, which starts at 2.1.0. Earlier versions work differently.
+That is for Node 22 or later. Bun and Cloudflare Workers have WebSockets of their own, so leave out `ws` there. [Platforms](site/src/content/platforms.md) has a server for each.
+
+Everything here is about version 2, which starts at 2.1.0. Earlier versions work differently.
 
 | Package | What it does |
 | --- | --- |
 | [`@emitterware/core`](packages/core) | Events with middleware, the context, and the base of every provider |
-| [`@emitterware/http`](packages/http) | HTTP server and client |
-| [`@emitterware/websocket`](packages/websocket) | WebSocket server and client |
+| [`@emitterware/http`](packages/http) | HTTP provider and client, and a server for Node |
+| [`@emitterware/websocket`](packages/websocket) | WebSocket provider and client, and a server for Node, Bun and Workers |
 
 [SPEC.md](SPEC.md) defines how they behave, and [ROADMAP.md](ROADMAP.md) says where they are going.
 
@@ -43,8 +45,10 @@ The [example](example) is one app, served over HTTP and WebSocket. It needs a cl
 
 ```shell
 pnpm install
-node example/server.js
+node example/node.js
 ```
+
+Or run `bun example/bun.js`, or `npx wrangler dev` in the `example` folder.
 
 Then, in another terminal:
 
@@ -60,6 +64,8 @@ pnpm verify             # model checks the source with tla-ts
 pnpm verify --mutants   # checks that the models catch known defects
 pnpm site               # the website, with the docs and the REPL
 ```
+
+`pnpm test` runs one suite, the [contract](test/platforms/contract.js), against a real server on Node, on Bun and in Cloudflare's [workerd](https://github.com/cloudflare/workerd). pnpm installs all three.
 
 [tla-ts](https://github.com/aidenybai/tla-ts) runs the shipped source through every order of events within a model's bounds. Use Node 26 for it, because it takes much longer to start on older versions.
 

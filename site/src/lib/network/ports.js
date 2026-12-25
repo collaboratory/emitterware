@@ -1,10 +1,10 @@
-import { Events } from "./events.js";
+import { Emitter } from "@emitterware/core";
 
 const FIRST_FREE_PORT = 49152;
 const servers = new Map();
 
 /** Emits "listen" with `{ port }` whenever a server starts. */
-export const ports = new Events();
+export const ports = new Emitter();
 
 /** Takes a port for a server, and returns it. Port 0 takes any that is free. */
 export function bind(wanted, server) {
@@ -42,8 +42,8 @@ export function findPort(transport) {
   const all = [...servers];
   const [port] =
     transport === "websocket"
-      ? (all.find(([, server]) => server.acceptSocket) ?? [])
+      ? (all.find(([, server]) => server.websocket) ?? [])
       : // A server that only takes sockets answers HTTP too, but just to refuse it.
-        (all.find(([, server]) => !server.acceptSocket) ?? all[0] ?? []);
+        (all.find(([, server]) => server.http) ?? all[0] ?? []);
   return port;
 }

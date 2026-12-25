@@ -1,13 +1,15 @@
 {
   "name": "@emitterware/http",
   "version": "2.1.0",
-  "description": "HTTP server and client for Emitterware",
+  "description": "HTTP server and client for Emitterware, on Node, Bun and Cloudflare Workers",
   "keywords": [
     "emitterware",
     "http",
     "https",
-    "server",
     "fetch",
+    "bun",
+    "cloudflare-workers",
+    "server",
     "middleware"
   ],
   "license": "MIT",
@@ -24,13 +26,9 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
-    "./client": {
-      "types": "./src/client.d.ts",
-      "default": "./src/client.js"
-    },
-    "./server": {
-      "types": "./src/server.d.ts",
-      "default": "./src/server.js"
+    "./node": {
+      "types": "./src/node.d.ts",
+      "default": "./src/node.js"
     }
   },
   "files": [

@@ -1,20 +1,19 @@
-import type { Handler, Provider, ProviderOptions } from "@emitterware/core";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import type { WebsocketProvider, WebsocketProviderOptions } from "./provider.js";
 
-export interface WebsocketServerOptions extends ProviderOptions {
+export interface WebsocketServerOptions extends WebsocketProviderOptions {
   /** What `listen()` uses by default. 3005. */
   port?: number;
   hostname?: string;
   /** An HTTP server to share, such as `new HTTPServer().server`. */
   server?: Server;
-  /** The most bytes of a message to accept. 1 MiB. */
-  maxPayload?: number;
   /** Any other option goes to the "ws" package. */
   [option: string]: any;
 }
 
-export class WebsocketServer extends Provider {
+/** Serves a `WebsocketProvider` with the "ws" package, which you have to install too. */
+export class WebsocketServer extends WebsocketProvider {
   constructor(options?: WebsocketServerOptions);
   /** The `WebSocketServer` of the "ws" package. */
   server: any;
@@ -24,7 +23,3 @@ export class WebsocketServer extends Provider {
   /** Disconnects every client. A shared HTTP server is left running. */
   close(): Promise<void>;
 }
-export default WebsocketServer;
-
-/** Runs a handler for WebSocket messages only. */
-export function ifWebsocket(handler: Handler): Handler;

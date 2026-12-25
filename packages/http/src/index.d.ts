@@ -1,4 +1,4 @@
-export { default, HTTPServer, convertMiddleware, ifHTTP, ifHTTPMethod } from "./server.js";
-export type { HTTPServerOptions } from "./server.js";
+export { HTTPProvider, ifHTTP, ifHTTPMethod } from "./provider.js";
+export type { HTTPMessage, HTTPProviderOptions, HTTPTransport } from "./provider.js";
 export { HTTPClient } from "./client.js";
 export type { HTTPClientOptions, HTTPResponse } from "./client.js";

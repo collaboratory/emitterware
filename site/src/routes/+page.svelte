@@ -94,6 +94,12 @@
         </dd>
       </div>
       <div>
+        <dt>Every platform answers alike</dt>
+        <dd>
+          Node, Bun and Cloudflare Workers pass the same tests. <a href={docs("platforms")}>Platforms</a>
+        </dd>
+      </div>
+      <div>
         <dt>The rules are checked</dt>
         <dd>
           {data.models} models run the shipped source through every order of events within their bounds.
@@ -108,10 +114,11 @@
     <div>
       <h2>Install what you need</h2>
       <p>
-        Take <code>core</code>, and a package for each source. You need Node 22 or later. This site is
-        about version 2, which starts at 2.1.0.
+        Take <code>core</code>, and a package for each source. It runs on Node 22 or later, Bun and
+        Cloudflare Workers. Only Node needs <code>ws</code>. This site is about version 2, which starts
+        at 2.1.0.
       </p>
-      <p><a href={docs("get-started")}>Get started</a></p>
+      <p><a href={docs("platforms")}>Platforms</a></p>
     </div>
     <div class="sample">{@html data.install}</div>
   </section>
@@ -252,11 +259,16 @@
     border-top: 1px solid var(--line);
   }
 
+  dl div:last-child {
+    grid-column: 1 / -1;
+  }
+
   dt {
     font-weight: 650;
   }
 
   dd {
+    max-width: 45rem;
     margin: 0.25rem 0 0;
     color: var(--muted);
   }

@@ -1,2 +1,2 @@
-export { default, default as WebsocketServer, ifWebsocket } from "./server.js";
-export { default as WebsocketClient } from "./client.js";
+export { WebsocketProvider, ifWebsocket, isUpgrade } from "./provider.js";
+export { WebsocketClient } from "./client.js";

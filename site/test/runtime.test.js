@@ -87,8 +87,8 @@ describe("runtime", () => {
 
   it("keeps the rules of the real transports", async () => {
     const code = `
-      import { HTTPServer } from "@emitterware/http";
-      import { WebsocketServer } from "@emitterware/websocket";
+      import { HTTPServer } from "@emitterware/http/node";
+      import { WebsocketServer } from "@emitterware/websocket/node";
       const server = new HTTPServer({ bodyLimit: 10 });
       new WebsocketServer({ app: server.app, server: server.server, maxPayload: 100 });
       server.app.on("empty", () => ({ status: 204 }));
@@ -112,7 +112,7 @@ describe("runtime", () => {
       "POST /empty -> 204 ",
       'POST /empty "more than ten" -> 413 Payload too large',
       "POST /empty { -> 400 Invalid JSON body",
-      "error: RangeError: Invalid status code: 42",
+      "error: RangeError: Invalid status: 42",
       "POST /bad -> 500 Internal server error",
       expect.stringMatching(/^WS empty .* -> The socket closed with 1009$/),
       "WS empty -> 204 null",

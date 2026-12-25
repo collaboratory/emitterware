@@ -54,9 +54,10 @@ Every provider gives its handlers a context with these fields:
 | `response` | May be set by a handler, in place of returning a response |
 | `responded` | Whether an answer was sent, or is being sent |
 | `respond(result)` | Answers now. Returns false if there was an answer already |
-| `raw()` | The transport's own objects: `{ req, res }` or `{ sock }` |
+| `env` | What the platform passes with a request, such as the bindings on Cloudflare Workers, or `{}` |
+| `raw()` | The transport's own objects: `{ request, env, context }`, or `{ req, res }` on Node, or `{ sock }` |
 
-HTTP adds `files`, which holds a `File` for each upload.
+HTTP adds `files`, which holds a `File` for each upload. A binary body is a `Uint8Array`.
 
 ## Responses
 
@@ -82,6 +83,26 @@ Checked by [`respond.tla.ts`](packages/core/verify/respond.tla.ts), [`provider.t
 - A message that is neither gets one response with status 400 and no id.
 
 Checked by [`protocol.tla.ts`](packages/websocket/verify/protocol.tla.ts).
+
+## Transports
+
+`HTTPProvider` and `WebsocketProvider` hold the rules above, and use nothing that belongs to one platform. A platform fulfils a contract, and gets the same behaviour as any other.
+
+For HTTP:
+
+- `answer({ url, method, headers, body }, transport)` handles one request. The body is null, or an async iterable of bytes.
+- `transport.send({ status, headers, content })` gets an answer that is ready to be written. It throws if it can't deliver that.
+- `transport.raw()` returns the platform's own objects. If a handler can answer through those, `transport.isAnswered()` says whether one did.
+- `fetch(request, env, context)` is the same for a platform that speaks the standard `Request` and `Response`. It gives the handlers' promise to `context.waitUntil`, so that work after an answer isn't cut short.
+- A body over `bodyLimit` gets a 413 without waiting for its end.
+
+For WebSocket:
+
+- A socket has `send`, `close` and `readyState`, as a standard `WebSocket` does.
+- `receive(sock, message, { headers, env })` handles one message. The platform closes a socket whose message is over `maxPayload`, with code 1009.
+- `attach(sock, { headers, env })` does both for a standard `WebSocket`.
+
+Checked by [`contract.js`](test/platforms/contract.js), which runs against real servers on Node, Bun and workerd, and against the network of the website's REPL.
 
 ## Emitter and Observable
 

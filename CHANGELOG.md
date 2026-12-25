@@ -17,6 +17,9 @@ This release repairs the 2021 ESM rewrite, which couldn't be installed from a cl
 - Every provider takes one options object, and starts with `await provider.listen()`. `new WebsocketServer()` returns the server, and no longer its `app`.
 - HTTP and WebSocket handlers receive the same context. `ctx.request` and `ctx.response()` are replaced by its fields and `ctx.raw()`. See [SPEC.md](SPEC.md).
 - WebSocket responses have the form `{ id, status, body }`.
+- Nothing depends on Node except the servers for it, which moved to `@emitterware/http/node` and `@emitterware/websocket/node`. They fulfil the same contracts as any other platform.
+- `ws` is no longer a dependency of `@emitterware/websocket`. Install it yourself for the Node server, which is all that uses it.
+- Binary bodies are a `Uint8Array`.
 - `emit` always returns a promise.
 - `HTTPClient` uses `fetch`. It supports HTTPS and browsers, and follows redirects.
 - `WebsocketClient` uses the standard `WebSocket`, so it runs in browsers.
@@ -26,7 +29,9 @@ This release repairs the 2021 ESM rewrite, which couldn't be installed from a cl
 ### Added
 
 - Prefix wildcards such as `admin/*`, which the README described but nothing supported.
-- `WebsocketClient.fetch`, `listen`, `close`, `Provider`, `ifHTTP`, `ifProvider`, `convertMiddleware`, and the `./client` and `./server` entry points.
+- Support for Bun and Cloudflare Workers, through `HTTPProvider.fetch`, `@emitterware/websocket/bun` and `@emitterware/websocket/workers`.
+- `HTTPProvider` and `WebsocketProvider`, which serve any other platform or transport.
+- `WebsocketClient.fetch`, `listen`, `close`, `Provider`, `ifHTTP`, `ifProvider`, `convertMiddleware`, `isUpgrade` and `ctx.env`.
 - Types for every entry point.
 - The MIT license, for every package. Only `@emitterware/websocket` declared it.
 - Models of the core and the WebSocket protocol, checked by tla-ts.

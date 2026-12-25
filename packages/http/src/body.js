@@ -15,39 +15,46 @@ export function collect(entries) {
   return Object.fromEntries(values);
 }
 
-async function read(request, limit) {
+async function read({ headers, body }, limit) {
   const tooLarge = () => new RequestError(413, "Payload too large");
-  if (Number(request.headers["content-length"]) > limit) throw tooLarge();
+  if (Number(headers["content-length"]) > limit) throw tooLarge();
   const chunks = [];
   let size = 0;
-  for await (const chunk of request) {
+  for await (const chunk of body ?? []) {
     size += chunk.length;
     if (size > limit) throw tooLarge();
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks);
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
 }
 
-/** Reads a request into `{ body, files }`, decoded by its content type. */
+/** Reads a body into `{ body, files }`, decoded by its content type. */
 export async function readBody(request, limit) {
-  const contentType = request.headers["content-type"] || "";
+  const contentType = request.headers["content-type"] ?? "";
   const [type] = contentType.toLowerCase().split(";");
-  const raw = await read(request, limit);
+  const bytes = await read(request, limit);
+  const text = () => new TextDecoder().decode(bytes);
 
-  if (!raw.length) return { body: {}, files: {} };
+  if (!bytes.length) return { body: {}, files: {} };
   if (type.endsWith("/json") || type.endsWith("+json")) {
     try {
-      return { body: JSON.parse(raw), files: {} };
+      return { body: JSON.parse(text()), files: {} };
     } catch {
       throw new RequestError(400, "Invalid JSON body");
     }
   }
   if (type === "application/x-www-form-urlencoded") {
-    return { body: collect(new URLSearchParams(raw.toString())), files: {} };
+    return { body: collect(new URLSearchParams(text())), files: {} };
   }
   if (type === "multipart/form-data") {
     try {
-      const form = await new Response(raw, {
+      const form = await new Response(bytes, {
         headers: { "content-type": contentType },
       }).formData();
       const entries = [...form];
@@ -59,5 +66,5 @@ export async function readBody(request, limit) {
       throw new RequestError(400, "Invalid multipart body");
     }
   }
-  return { body: type.startsWith("text/") ? raw.toString() : raw, files: {} };
+  return { body: type.startsWith("text/") ? text() : bytes, files: {} };
 }

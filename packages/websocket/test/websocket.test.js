@@ -1,8 +1,9 @@
 import { vi } from "vitest";
 import WS from "ws";
 import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketClient, WebsocketServer, ifWebsocket } from "../src/index.js";
+import { HTTPServer } from "@emitterware/http/node";
+import { WebsocketClient, ifWebsocket } from "../src/index.js";
+import { WebsocketServer } from "../src/node.js";
 
 const open = [];
 afterEach(async () => {

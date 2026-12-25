@@ -10,7 +10,7 @@ const INVALID = { status: 400, headers: {}, body: "Invalid message" };
 function parse(data) {
   let message;
   try {
-    message = JSON.parse(data);
+    message = JSON.parse(typeof data === "string" ? data : new TextDecoder().decode(data));
   } catch {
     return { kind: "invalid" };
   }
@@ -37,15 +37,15 @@ function formatResponse(id, { status, headers, body }) {
  * Handles one frame from a peer: a request goes to the provider's handlers, and a response
  * to `onResponse`.
  */
-export function receive(provider, sock, data, { headers, onResponse = () => {} } = {}) {
+export function receive(provider, sock, data, { headers, env, onResponse = () => {} } = {}) {
   const message = parse(data);
-  if (message.kind === "request") return handleRequest(provider, sock, message, headers);
+  if (message.kind === "request") return handleRequest(provider, sock, message, { headers, env });
   if (message.kind === "response") return onResponse(message);
-  return sock.send(formatResponse(undefined, INVALID));
+  if (sock.readyState === OPEN) sock.send(formatResponse(undefined, INVALID));
 }
 
 /** The provider answers a request that has an id, or whose handler returns something. */
-function handleRequest(provider, sock, { id, path, body }, headers = {}) {
+function handleRequest(provider, sock, { id, path, body }, { headers = {}, env = {} }) {
   const ctx = createContext(
     {
       provider: provider.id,
@@ -54,6 +54,7 @@ function handleRequest(provider, sock, { id, path, body }, headers = {}) {
       path,
       headers,
       body,
+      env,
       expectsResponse: id !== undefined && id !== null,
       raw: () => ({ sock }),
     },

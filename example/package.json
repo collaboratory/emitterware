@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "server": "node server.js",
+    "node": "node node.js",
+    "bun": "bun bun.js",
     "client": "node client.js"
   },
   "dependencies": {
     "@emitterware/core": "workspace:^",
     "@emitterware/http": "workspace:^",
-    "@emitterware/websocket": "workspace:^"
+    "@emitterware/websocket": "workspace:^",
+    "ws": "^8.18.0"
   }
 }

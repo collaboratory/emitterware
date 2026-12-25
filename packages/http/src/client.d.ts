@@ -25,4 +25,3 @@ export class HTTPClient {
   /** Starts a request, and returns the id that its events are also emitted under. */
   request(url: string | URL, options?: Omit<RequestInit, "body">, body?: any): string;
 }
-export default HTTPClient;

@@ -2,6 +2,35 @@ import { isLocal, serverAt } from "./ports.js";
 
 const NativeWebSocket = globalThis.WebSocket;
 
+/** The server's end of a connection. To a provider, it is a standard `WebSocket`. */
+class ServerSocket extends EventTarget {
+  readyState = 1;
+  #client;
+
+  constructor(client) {
+    super();
+    this.#client = client;
+  }
+
+  send(data) {
+    this.#client.receive(String(data));
+  }
+
+  close(code = 1005, reason = "") {
+    if (this.readyState === LocalWebSocket.CLOSED) return;
+    this.readyState = LocalWebSocket.CLOSED;
+    this.#client.disconnect(code, reason);
+    this.dispatchEvent(Object.assign(new Event("close"), { code, reason }));
+  }
+
+  /** Called by the client's end. */
+  receive(data) {
+    if (this.readyState === LocalWebSocket.OPEN) {
+      this.dispatchEvent(Object.assign(new Event("message"), { data }));
+    }
+  }
+}
+
 /** A `WebSocket` for the servers in memory. */
 class LocalWebSocket extends EventTarget {
   static CONNECTING = 0;
@@ -19,15 +48,16 @@ class LocalWebSocket extends EventTarget {
   }
 
   #connect(url) {
-    const accept = serverAt(url)?.acceptSocket;
-    if (!accept) {
+    const provider = serverAt(url)?.websocket;
+    if (!provider) {
       const error = new Error(`connect ECONNREFUSED 127.0.0.1:${url.port}`);
       this.#dispatch(Object.assign(new Event("error"), { error }));
       this.disconnect(1006, "");
       return;
     }
     this.readyState = LocalWebSocket.OPEN;
-    this.#server = accept(this, { url: url.pathname + url.search, headers: { host: url.host } });
+    this.#server = new ServerSocket(this);
+    provider.attach(this.#server, { headers: { host: url.host } });
     this.#dispatch(new Event("open"));
   }
 
@@ -36,7 +66,7 @@ class LocalWebSocket extends EventTarget {
       throw new DOMException("The connection is not open yet", "InvalidStateError");
     }
     if (this.readyState === LocalWebSocket.OPEN) {
-      setTimeout(() => this.#server.message(String(data)));
+      setTimeout(() => this.#server.receive(data));
     }
   }
 
@@ -60,7 +90,7 @@ class LocalWebSocket extends EventTarget {
     // After any message that was sent before it.
     setTimeout(() => {
       this.readyState = LocalWebSocket.CLOSED;
-      this.#dispatch(Object.assign(new Event("close"), { code, reason }));
+      this.#dispatch(Object.assign(new Event("close"), { code, reason, wasClean: code !== 1006 }));
     });
   }
 

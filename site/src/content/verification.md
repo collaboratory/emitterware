@@ -24,7 +24,7 @@ A model that can't fail proves nothing. So [mutants.js](scripts/mutants.js) list
 ## What this doesn't show
 
 - A model says nothing about cases outside its bounds. The first comment in each file gives them.
-- The models use stand-ins for the network. The tests cover real HTTP and WebSocket connections.
+- The models use stand-ins for the network. The tests cover real HTTP and WebSocket connections, on Node, Bun and Cloudflare's runtime.
 - Types, speed and memory use aren't modelled.
 
 ## Run it

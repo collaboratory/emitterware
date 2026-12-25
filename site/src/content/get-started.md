@@ -8,8 +8,8 @@ One handler, and two sources that share a port:
 
 ```js repl
 import { Emitterware } from "@emitterware/core";
-import { HTTPServer } from "@emitterware/http";
-import { WebsocketServer } from "@emitterware/websocket";
+import { HTTPServer } from "@emitterware/http/node";
+import { WebsocketServer } from "@emitterware/websocket/node";
 
 const app = new Emitterware();
 app.on("books", (ctx) => ({ books: ["Emma"], via: ctx.protocol }));
@@ -31,10 +31,10 @@ The [REPL](/repl) needs no setup. It runs the same source in your browser.
 ## Install
 
 ```shell
-npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2
+npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2 ws@8
 ```
 
-You need Node 22 or later. These docs are about version 2, which starts at 2.1.0. Earlier versions work differently.
+That is for Node 22 or later. On Bun or Cloudflare Workers, leave out `ws`, and see [Platforms](/docs/platforms) for the server. These docs are about version 2, which starts at 2.1.0. Earlier versions work differently.
 
 ## Run the example
 
@@ -44,7 +44,7 @@ The repository has a server and a client to try. You need pnpm:
 git clone https://github.com/collaboratory/emitterware
 cd emitterware
 pnpm install
-node example/server.js
+node example/node.js
 ```
 
 Then, in another terminal:
@@ -57,4 +57,5 @@ node example/client.js
 
 - [Handlers and order](/docs/handlers) covers guards, fallbacks and wildcards.
 - [Answers and errors](/docs/errors) says what the sender gets, whatever happens.
+- [Platforms](/docs/platforms) has a server for Node, Bun and Cloudflare Workers.
 - [Add an input source](/docs/input-sources) connects something new to the handlers you have.

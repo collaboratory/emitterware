@@ -1,11 +1,9 @@
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
-import { inMemoryNetwork } from "./build-tools/in-memory-network.js";
 
 export default defineConfig({
   plugins: [
-    inMemoryNetwork(),
     sveltekit({
       adapter: adapter({ fallback: "404.html" }),
       compilerOptions: {
@@ -22,7 +20,7 @@ export default defineConfig({
       },
     }),
   ],
-  worker: { format: "es", plugins: () => [inMemoryNetwork()] },
+  worker: { format: "es" },
   // The docs and the packages are outside this folder.
   server: { fs: { allow: [".."] } },
   build: { chunkSizeWarningLimit: 5000 }, // Monaco, which only the REPL loads.

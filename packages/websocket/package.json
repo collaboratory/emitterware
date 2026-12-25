@@ -1,11 +1,13 @@
 {
   "name": "@emitterware/websocket",
   "version": "2.1.0",
-  "description": "WebSocket server and client for Emitterware",
+  "description": "WebSocket server and client for Emitterware, on Node, Bun and Cloudflare Workers",
   "keywords": [
     "emitterware",
     "websocket",
     "ws",
+    "bun",
+    "cloudflare-workers",
     "server",
     "middleware"
   ],
@@ -23,13 +25,17 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
-    "./client": {
-      "types": "./src/client.d.ts",
-      "default": "./src/client.js"
+    "./node": {
+      "types": "./src/node.d.ts",
+      "default": "./src/node.js"
     },
-    "./server": {
-      "types": "./src/server.d.ts",
-      "default": "./src/server.js"
+    "./bun": {
+      "types": "./src/bun.d.ts",
+      "default": "./src/bun.js"
+    },
+    "./workers": {
+      "types": "./src/workers.d.ts",
+      "default": "./src/workers.js"
     }
   },
   "files": [
@@ -39,10 +45,18 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@emitterware/core": "workspace:^",
-    "ws": "^8.18.0"
+    "@emitterware/core": "workspace:^"
   },
   "devDependencies": {
-    "@emitterware/http": "workspace:^"
+    "@emitterware/http": "workspace:^",
+    "ws": "^8.18.0"
+  },
+  "peerDependencies": {
+    "ws": "^8.18.0"
+  },
+  "peerDependenciesMeta": {
+    "ws": {
+      "optional": true
+    }
   }
 }
