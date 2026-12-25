@@ -11,7 +11,7 @@
     "provider"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/collaboratory/emitterware/tree/esm/packages/core#readme",
+  "homepage": "https://github.com/collaboratory/emitterware/tree/main/packages/core#readme",
   "bugs": "https://github.com/collaboratory/emitterware/issues",
   "repository": {
     "type": "git",

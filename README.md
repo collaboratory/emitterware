@@ -68,12 +68,12 @@ pnpm --filter @emitterware/site build   # writes site/build, which any static ho
 pnpm --filter @emitterware/site smoke   # opens the result in Chrome
 ```
 
-Set `BASE_PATH` for both if the site is served from a folder, such as `/emitterware`. CI does so, and deploys each push to `esm` to GitHub Pages once every check has passed.
+Set `BASE_PATH` for both if the site is served from a folder, such as `/emitterware`. CI does so, and deploys each push to `main` to GitHub Pages once every check has passed.
 
 ## Release
 
 1. Set the same version in every `packages/*/package.json`, and give it a section in [CHANGELOG.md](CHANGELOG.md).
-2. Merge that into `esm`.
+2. Merge that into `main`.
 3. Publish a GitHub release whose tag is the version, such as `v2.1.0`. A pre-release goes to npm under the `next` tag.
 
 [publish.yml](.github/workflows/publish.yml) then runs the tests and models, and publishes to npm. It uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no token to look after. Each package's settings on npm have to name `collaboratory/emitterware` and `publish.yml`, and allow `npm publish`.
