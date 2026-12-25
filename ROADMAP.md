@@ -12,7 +12,8 @@ So the direction is a small core with a strict contract, and more things that ca
 
 1. **Release.** npm has `core` 1.0.1, `http` 0.1.1 and `websocket` 0.0.1. The 2.0.x versions in this repository were never published. Suggested: publish all three together as 2.1.0.
 2. **License.** `@emitterware/websocket` declares MIT. The other packages declare nothing, and there is no license file, so nobody else can safely use them.
-3. **Leftovers.** Pull requests 17 to 21 update `packages/bundler`, which isn't on this branch, and can be closed. The repository's description still says "opinionated full-stack framework".
+3. **Website.** `site` builds, but nothing serves it yet. GitHub Pages would do.
+4. **Description.** The repository's still says "opinionated full-stack JavaScript framework".
 
 ## Next: make the contract worth relying on
 
