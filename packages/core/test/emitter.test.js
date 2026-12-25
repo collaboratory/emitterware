@@ -66,4 +66,28 @@ describe("Emitter", function () {
 
     expect(obj.num).toBe(5);
   });
+
+  it("should reach every handler when one removes itself", () => {
+    const instance = new Emitter();
+    const ran = [];
+    const once = () => {
+      ran.push("once");
+      instance.off("test", once);
+    };
+    instance.on("test", once);
+    instance.on("test", () => ran.push("always"));
+
+    instance.emit("test");
+    instance.emit("test");
+    expect(ran).toEqual(["once", "always", "always"]);
+  });
+
+  it("should not remember events that have no handlers", () => {
+    const instance = new Emitter();
+    const cb = () => {};
+    instance.emit("never registered");
+    instance.on("test", cb);
+    instance.off("test", cb);
+    expect(Object.keys(instance.store)).toEqual([]);
+  });
 });

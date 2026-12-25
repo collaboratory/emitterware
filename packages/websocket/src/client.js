@@ -1,59 +1,64 @@
-import Emitterware from "@emitterware/core";
-import ws from "ws";
+import { Provider } from "@emitterware/core";
+import { receive } from "./messages.js";
 
-export function TRANSFORM_JSON(message) {
-  return JSON.stringify(message);
-}
-
-export function TRANSFORM_JSON_HMAC_SHA256(message) {}
-
-export default class WebsocketClient {
-  constructor(
-    config = "ws://localhost:3005/",
-    { app = false, id: providerId = "ws.client" } = {}
-  ) {
-    this.app = app || new Emitterware();
-    this.client = new ws(config);
-    this.client.on("open", async () => {
-      const ctx = this.buildContext();
-      await this.app.emit("connect", ctx);
-      if (ctx.response) {
-        this.send(ctx.response);
-      }
-    });
-    this.client.on("message", async (message) => {
-      const { id, path, ...body } = JSON.parse(message) || {};
-      const ctx = {
-        request: { id, path, body, sock: this.client, providerId },
-        response: null,
-      };
-      await this.app.emit(path, ctx);
-      if (ctx.response) {
-        this.send({ id, ...ctx.response });
-      }
-    });
-  }
-
-  on(event, cb) {
-    return this.app.on(event, cb);
-  }
-
-  off(event, cb) {
-    return this.app.off(event, cb);
-  }
-
-  emit(event, ...args) {
-    return this.app.emit(event, ...args);
+/**
+ * Connects at once, and emits "connect", "disconnect" and "error". Requests from the
+ * server are emitted under their path, and its responses as "response" and under their id.
+ */
+export class WebsocketClient extends Provider {
+  constructor({ url = "ws://localhost:3005/", protocols, app, onError, id = "ws.client" } = {}) {
+    super({ app, id, onError });
+    this.client = new WebSocket(url, protocols);
+    this.client.addEventListener("open", this.openHandler);
+    this.client.addEventListener("message", this.messageHandler);
+    this.client.addEventListener("close", ({ code, reason }) =>
+      this.app.emit("disconnect", this.createContext({ code, reason }))
+    );
+    this.client.addEventListener("error", (event) =>
+      this.app.emit("error", this.createContext({ error: event.error ?? event }))
+    );
   }
 
   send(message) {
-    return this.client.send(JSON.stringify(message));
+    this.client.send(JSON.stringify(message));
   }
 
-  buildContext(request = {}) {
+  /** Sends a request, and resolves with its `{ status, headers, body }`. */
+  async fetch(path, body, { timeout = 10000 } = {}) {
+    const id = crypto.randomUUID();
+    this.send({ id, path, body });
+    const { response } = await this.app.promise(id, false, timeout);
+    return response;
+  }
+
+  close(code, reason) {
+    this.client.close(code, reason);
+  }
+
+  createContext(fields) {
     return {
-      ...request,
-      respond: (msg) => this.send(msg),
+      provider: this.id,
+      protocol: "websocket",
+      response: null,
+      respond: (message) => this.send(message),
+      ...fields,
     };
   }
+
+  /** A "connect" handler may return the first message to send, or set it as `ctx.response`. */
+  openHandler = async () => {
+    const ctx = this.createContext();
+    const message = (await this.app.emit("connect", ctx)) ?? ctx.response;
+    if (message) this.send(message);
+  };
+
+  messageHandler = ({ data }) =>
+    receive(this, this.client, data, { onResponse: this.responseHandler });
+
+  responseHandler = async ({ id, response }) => {
+    const ctx = this.createContext({ id, response });
+    await this.app.emit("response", ctx);
+    if (id !== undefined) await this.app.emit(id, ctx);
+  };
 }
+export default WebsocketClient;

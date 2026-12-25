@@ -1,117 +1,128 @@
-import qs from "qs";
-import http from "http";
-import https from "https";
-import Emitterware from "@emitterware/core";
-import createContext from "./context.js";
+import crypto from "node:crypto";
+import http from "node:http";
+import https from "node:https";
+import { Provider, createContext } from "@emitterware/core";
+import { collect, readBody } from "./body.js";
 
-export default class HTTPServerProvider {
+const MEBIBYTE = 1024 * 1024;
+
+export class HTTPServer extends Provider {
+  /**
+   * @param options.server an existing server to serve on, in place of a new one
+   * @param options.bodyLimit the most bytes of a request body to accept
+   * Any other option goes to `http.createServer`, or `https.createServer`.
+   */
   constructor({
-    app = false,
+    app,
+    onError,
     protocol = "http",
-    id = undefined,
-    server = undefined,
+    id = protocol,
+    port = 4357,
+    hostname = "localhost",
+    bodyLimit = MEBIBYTE,
+    server,
     ...serverConfig
   } = {}) {
-    this.id = id || protocol;
-    this.app = app || new Emitterware();
-    this.protocol = protocol;
-    this.server = server;
-
-    if (!this.server) {
-      this.server = (protocol === "https" ? https : http).createServer(
-        serverConfig,
-        this.requestHandler
-      );
-    }
+    super({ app, id, onError });
+    Object.assign(this, { protocol, port, hostname, bodyLimit });
+    this.server = server || (protocol === "https" ? https : http).createServer(serverConfig);
+    this.server.on("request", this.requestHandler);
   }
 
-  on(event, fn) {
-    this.app.on(event, ifProvider(fn, this.id));
+  /** Resolves with the bound address, or rejects if the port can't be used. */
+  listen(port = this.port, hostname = this.hostname) {
+    return new Promise((resolve, reject) => {
+      this.server.once("error", reject);
+      this.server.listen(port, hostname, () => {
+        this.server.off("error", reject);
+        resolve(this.server.address());
+      });
+    });
   }
 
-  off(event, fn) {
-    this.app.off(event, ifProvider(fn, this.id));
-  }
-
-  listen(port = 4357, hostname = "localhost") {
-    this.server.listen(port, hostname);
+  close() {
+    return new Promise((resolve, reject) => {
+      this.server.close((err) => (err ? reject(err) : resolve()));
+    });
   }
 
   requestHandler = async (request, response) => {
-    const ctx = createContext(request, response, {
-      provider: this.id,
-      protocol: this.protocol,
-    });
-    ctx.files = {};
-    ctx.params = {};
-    ctx.query = qs.parse(request.url.split("?")[1] || "");
-
-    ctx.body = await new Promise((resolve, reject) => {
-      try {
-        if (request.method === "POST") {
-          const body = {};
-          var busboy = new Busboy({ headers: request.headers });
-          busboy.on(
-            "file",
-            function (fieldname, file, filename, encoding, mimetype) {
-              const f = { file, filename, encoding, mimetype, data: [] };
-              file.on("data", function (data) {
-                f.data.push(data);
-              });
-              file.on("end", function () {
-                f.data = f.data.join();
-              });
-              ctx.files[fieldname];
-            }
-          );
-          busboy.on("field", function (fieldname, value) {
-            body[fieldname] = value;
-          });
-          busboy.on("finish", function () {
-            resolve(body);
-          });
-          busboy.on("error", function (err) {
-            console.error("Error parsing form data", err);
-            resolve(body);
-          });
-          request.pipe(busboy);
-        } else {
-          if (request.headers["Content-Type"] === "application/json") {
-            resolve(JSON.parse(request.body));
-          } else if (
-            (request.headers["Content-Type"] =
-              "application/x-www-form-urlencoded")
-          ) {
-            resolve(qs.parse(request.body));
-          }
-        }
-      } catch (e) {
-        reject(e);
+    const [path, search = ""] = request.url.split(/\?(.*)/s);
+    const ctx = createContext(
+      {
+        provider: this.id,
+        protocol: this.protocol,
+        id: crypto.randomUUID(),
+        method: request.method,
+        path,
+        query: collect(new URLSearchParams(search)),
+        headers: request.headers,
+        files: {},
+        raw: () => ({ req: request, res: response }),
+      },
+      {
+        send: (result) => writeResponse(response, result),
+        isAnswered: () => response.headersSent,
       }
-    });
-    const result = await this.app.emit(request.url, ctx);
-    if (!ctx.responded) {
-      ctx.respond(result || ctx.response || { status: 404, body: "Not found" });
+    );
+
+    try {
+      Object.assign(ctx, await readBody(request, this.bodyLimit));
+    } catch (err) {
+      // The rest of the body is unread, so this connection can't carry another request.
+      return ctx.respond({
+        status: err.status || 400,
+        headers: { connection: "close" },
+        body: err.status ? err.message : "Bad request",
+      });
     }
+    return this.handle(ctx);
+  };
+}
+export default HTTPServer;
+
+function writeResponse(response, { status, headers, body }) {
+  const isBinary = body instanceof Uint8Array;
+  const isText = typeof body === "string";
+  const isEmpty = body === null || body === undefined;
+  // Encoded before anything is written, so a body that can't be encoded can still be a 500.
+  const content = isEmpty ? undefined : isBinary || isText ? body : JSON.stringify(body);
+
+  const hasType = Object.keys(headers).some((name) => name.toLowerCase() === "content-type");
+  const defaultType = isText
+    ? "text/html; charset=utf-8"
+    : isBinary
+      ? "application/octet-stream"
+      : "application/json";
+  response.writeHead(
+    status,
+    isEmpty || hasType ? headers : { ...headers, "content-type": defaultType }
+  );
+  response.end(content);
+}
+
+const isHTTP = (ctx) => ctx.protocol === "http" || ctx.protocol === "https";
+
+/** Runs `handler` for HTTP requests only. */
+export function ifHTTP(handler) {
+  return function ifHTTPMiddleware(ctx, next, eventName) {
+    return isHTTP(ctx) ? handler(ctx, next, eventName) : next();
   };
 }
 
-export function ifHTTPMethod(method, middleware) {
-  return function ifHTTPMethodMiddleware(ctx, next) {
-    if (ctx.headers && ctx.headers.method === method) {
-      return middleware(ctx, next);
-    } else {
-      return next();
-    }
-  };
+/** Runs `handler` only for HTTP requests with this method. */
+export function ifHTTPMethod(method, handler) {
+  return ifHTTP(function ifHTTPMethodMiddleware(ctx, next, eventName) {
+    return ctx.method === method ? handler(ctx, next, eventName) : next();
+  });
 }
 
-export function ifProvider(middleware, provider = "http") {
-  return function ifHTTPMiddleware(ctx, next) {
-    if (ctx.provider === provider) {
-      return middleware(ctx, next);
-    } else {
-      return next();
-    }
+/** Adapts one or more plain `(req, res)` handlers. The chain goes on if none of them answers. */
+export function convertMiddleware(handler) {
+  if (Array.isArray(handler)) return handler.map(convertMiddleware);
+  return async function rawMiddleware(ctx, next) {
+    const { req, res } = ctx.raw();
+    await handler(req, res);
+    if (!ctx.responded) return next();
   };
 }

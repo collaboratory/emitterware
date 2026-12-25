@@ -1,13 +1,30 @@
 {
   "name": "@emitterware/websocket",
   "version": "2.0.3",
-  "main": "src/index.js",
+  "description": "WebSocket server and client for the emitterware ecosystem",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./server": "./src/server.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collaboratory/emitterware.git",
+    "directory": "packages/websocket"
+  },
   "dependencies": {
-    "@emitterware/core": "^2.0.0"
+    "@emitterware/core": "workspace:^",
+    "ws": "^8.18.0"
   },
   "devDependencies": {
-    "ws": "^7.5.0"
+    "@emitterware/http": "workspace:^"
   }
 }

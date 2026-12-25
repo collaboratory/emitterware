@@ -1,3 +1,4 @@
+/** Fan-out events: every handler receives every emission. */
 export class Emitter {
   constructor() {
     this.store = Object.create(null);
@@ -7,31 +8,27 @@ export class Emitter {
     return this.event(event).push(cb);
   }
 
+  /** Removes one registration of `cb`, or every handler of `event` when `cb` is omitted. */
   off(event, cb = false) {
     const stack = this.event(event);
-    if (cb === false) {
-      return stack.splice(0, stack.length);
-    }
-
-    return stack.splice(stack.indexOf(cb) >>> 0, 1);
+    const removed =
+      cb === false ? stack.splice(0) : stack.splice(stack.indexOf(cb) >>> 0, 1);
+    if (!stack.length) delete this.store[event];
+    return removed;
   }
 
   emit(event, data, isAsync = false) {
-    const result = this.event(event).map((cb) => cb(data));
+    // Copied, so a handler that calls off() can't make its neighbour miss this emission.
+    const result = [...(this.store[event] || [])].map((cb) => cb(data));
     return isAsync ? Promise.all(result) : result;
   }
 
   event(named) {
-    return !this.store[named]
-      ? (this.store[named] = []) && this.store[named]
-      : this.store[named];
+    return (this.store[named] ||= []);
   }
 
   size() {
-    return Array.from(Object.values(this.store), (s) => s.length).reduce(
-      (a, b) => a + b,
-      0
-    );
+    return Object.values(this.store).reduce((total, stack) => total + stack.length, 0);
   }
 }
 export default Emitter;

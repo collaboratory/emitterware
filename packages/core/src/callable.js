@@ -1,21 +1,14 @@
-export function callable(from, shouldThrow = false, source = false) {
-  const fromType = typeof from;
-  if (fromType !== "function") {
-    if (shouldThrow) {
-      throw new TypeError(CallableError(fromType, source));
-    }
-    return () => from;
+export function callable(from, shouldThrow = false, source = "callable") {
+  if (typeof from === "function") return from;
+  if (shouldThrow) {
+    throw new TypeError(`${source} requires a function, received ${typeof from}`);
   }
-  return from;
+  return () => from;
 }
 export default callable;
 
-export function forAll(thing, cb = null) {
-  const callback = callable(cb, true, true);
-  return Array.isArray(thing) ? thing.map(callback) : callback(thing);
+/** Calls `cb` with `thing`, or with each of its members when it is an array. */
+export function forAll(thing, cb) {
+  const callback = callable(cb, true, "forAll");
+  return Array.isArray(thing) ? thing.map((member) => callback(member)) : callback(thing);
 }
-
-const CallableError = (type = false, source = false) =>
-  `${source || "callable"} requires a callback as the first parameter. ${
-    type && `(${type} provided.)`
-  }`;
