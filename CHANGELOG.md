@@ -27,7 +27,9 @@ This release repairs the 2021 ESM rewrite, which couldn't be installed from a cl
 
 - Prefix wildcards such as `admin/*`, which the README described but nothing supported.
 - `WebsocketClient.fetch`, `listen`, `close`, `Provider`, `ifHTTP`, `ifProvider`, `convertMiddleware`, and the `./client` and `./server` entry points.
+- Types for every entry point.
 - Models of the core and the WebSocket protocol, checked by tla-ts.
+- A website with the docs, and a REPL that runs the packages in the browser.
 
 ### Fixed
 

@@ -48,6 +48,16 @@ node example/client.js
 pnpm test               # tests
 pnpm verify             # model checks the source with tla-ts
 pnpm verify --mutants   # checks that the models catch known defects
+pnpm site               # the website, with the docs and the REPL
 ```
 
 [tla-ts](https://github.com/aidenybai/tla-ts) runs the shipped source through every order of events within a model's bounds. Use Node 26 for it, because it takes much longer to start on older versions.
+
+[`site`](site) is a static site. It renders the Markdown files in this repository, and its REPL runs the shipped source in the browser. Examples marked `js repl` run in the tests, and have to print the `output` block below them.
+
+```shell
+pnpm --filter @emitterware/site build   # writes site/build, which any static host can serve
+pnpm --filter @emitterware/site smoke   # opens the result in Chrome
+```
+
+Set `BASE_PATH` for both if the site is served from a folder, such as `/emitterware`.
