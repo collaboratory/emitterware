@@ -27,33 +27,34 @@ const logo = (await read("src/lib/components/Logo.svelte")).trim();
 const demo = await read("src/lib/demo/app.js");
 const handler = highlight(demo.slice(demo.indexOf("app.on")).trim(), "javascript");
 
-// People mostly see this at a third of its size, so nothing in it is small.
+// People mostly see this at a third of its size, so nothing in it is small. X writes the page's
+// title over the bottom left, so there is nothing there.
 const html = `<!doctype html>
 <style>
   ${fonts.join("\n")}
   ${await read("src/app.css")}
   body { position: relative; width: ${card.width}px; height: ${card.height}px; overflow: hidden; }
   body > * { position: absolute; }
-  .name { left: 64px; top: 52px; display: flex; align-items: center; gap: 14px; font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+  .name { left: 64px; top: 44px; display: flex; align-items: center; gap: 14px; font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
   .name svg { width: 52px; height: 52px; }
-  h1 { left: 60px; top: 132px; font-size: 100px; line-height: 1; letter-spacing: -0.04em; font-weight: 700; }
+  h1 { left: 60px; top: 116px; font-size: 100px; line-height: 1; letter-spacing: -0.04em; font-weight: 700; }
   .cables { inset: 0; fill: none; stroke-width: 9; }
   section { border: 3px solid var(--transport, var(--ink)); border-radius: 16px; background: var(--background); }
   .source { left: 64px; width: 372px; height: 94px; padding: 0 24px; display: grid; align-content: center; gap: 2px; }
   .source b { color: var(--transport); font-size: 27px; line-height: 1.2; }
   .source code { font-size: 23px; line-height: 1.3; }
-  .handler { left: 576px; top: 376px; width: 560px; height: 202px; display: grid; align-content: center; padding: 0 32px; }
+  .handler { left: 576px; top: 342px; width: 560px; height: 202px; display: grid; align-content: center; padding: 0 32px; }
   .handler pre { margin: 0; background: none !important; font-size: 25px; line-height: 1.5; }
   .handler pre code { font-size: inherit; }
 </style>
 <div class="name">${logo} Emitterware</div>
 <h1>One handler,<br />any input source</h1>
 <svg class="cables" viewBox="0 0 ${card.width} ${card.height}">
-  <path d="M436 423C516 423 496 460 576 460" stroke="var(--http)" />
-  <path d="M436 531C516 531 496 494 576 494" stroke="var(--websocket)" />
+  <path d="M436 389C516 389 496 426 576 426" stroke="var(--http)" />
+  <path d="M436 497C516 497 496 460 576 460" stroke="var(--websocket)" />
 </svg>
-<section class="source" data-transport="http" style="top: 376px"><b>HTTP</b><code>GET /books</code></section>
-<section class="source" data-transport="websocket" style="top: 484px"><b>WebSocket</b><code>{"path":"books"}</code></section>
+<section class="source" data-transport="http" style="top: 342px"><b>HTTP</b><code>GET /books</code></section>
+<section class="source" data-transport="websocket" style="top: 450px"><b>WebSocket</b><code>{"path":"books"}</code></section>
 <section class="handler">${handler}</section>`;
 
 const executablePath = process.env.CHROME_PATH;
