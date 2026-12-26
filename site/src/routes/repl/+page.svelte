@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte";
   import { afterNavigate, goto } from "$app/navigation";
   import Composer from "#lib/components/Composer.svelte";
+  import Meta from "#lib/components/Meta.svelte";
   import Output from "#lib/components/Output.svelte";
   import { examples, findExample } from "#lib/repl/examples.js";
   import { parseRequest } from "#lib/repl/requests.js";
@@ -108,13 +109,10 @@
   });
 </script>
 
-<svelte:head>
-  <title>REPL · Emitterware</title>
-  <meta
-    name="description"
-    content="Write an Emitterware server in the browser, and send it HTTP requests and WebSocket messages."
-  />
-</svelte:head>
+<Meta
+  title="REPL · Emitterware"
+  description="Write an Emitterware server in the browser, and send it HTTP requests and WebSocket messages."
+/>
 
 <main id="main">
   <h1 class="visually-hidden">REPL</h1>

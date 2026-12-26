@@ -1,4 +1,5 @@
 <script>
+  import Meta from "#lib/components/Meta.svelte";
   import Patchbay from "#lib/components/Patchbay.svelte";
   import { REPOSITORY, sourceURL } from "#lib/docs/repository.js";
   import { docs, repl } from "#lib/links.js";
@@ -6,13 +7,10 @@
   let { data } = $props();
 </script>
 
-<svelte:head>
-  <title>Emitterware: one handler, any input source</title>
-  <meta
-    name="description"
-    content="Emitterware gives HTTP requests and WebSocket messages the same context, runs your handler, and sends back what it returns."
-  />
-</svelte:head>
+<Meta
+  title="Emitterware: one handler, any input source"
+  description="Emitterware gives HTTP requests and WebSocket messages the same context, runs your handler, and sends back what it returns."
+/>
 
 <main id="main">
   <section class="intro">

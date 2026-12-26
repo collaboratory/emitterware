@@ -1,6 +1,7 @@
 /**
- * Opens the built site in Chrome, and fails if a page logs an error or an example in the REPL
- * doesn't run. The other tests run the same code in Node, so this is only about the browser.
+ * Opens the built site in Chrome, and fails if a page logs an error, an example in the REPL
+ * doesn't run, or a link to a page wouldn't get a preview. The other tests run the same code in
+ * Node, so this is only about the browser.
  *
  *   pnpm build && pnpm smoke
  *
@@ -8,17 +9,19 @@
  */
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { pages } from "../src/lib/docs/pages.js";
 import { examples } from "../src/lib/repl/examples.js";
 
 const server = await preview({ preview: { port: 0 }, logLevel: "warn" });
 const { port } = server.httpServer.address();
-const base = `http://localhost:${port}${process.env.BASE_PATH ?? ""}`;
+const { BASE_PATH = "", ORIGIN = "http://sveltekit-prerender" } = process.env; // As in the build.
+const base = `http://localhost:${port}${BASE_PATH}`;
 const executablePath = process.env.CHROME_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
 
 /** Runs `check` on a page of its own, and returns what went wrong. */
-async function visit(path, check, name = path) {
-  const page = await browser.newPage();
+async function visit(path, check, name = path, options = {}) {
+  const page = await browser.newPage(options);
   page.setDefaultTimeout(15_000);
   const problems = [];
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
@@ -35,7 +38,46 @@ async function visit(path, check, name = path) {
   return problems.length;
 }
 
-const checks = [
+/** Checks the tags that make a link's preview, which social sites read without running scripts. */
+const visitPreview = (path) =>
+  visit(
+    path,
+    async (page) => {
+      const tags = await page.locator("head").evaluate((head) => ({
+        title: head.querySelector("title")?.textContent,
+        canonical: head.querySelector("link[rel=canonical]")?.href,
+        ...Object.fromEntries(
+          Array.from(head.querySelectorAll("meta[content]"), (meta) => [meta.getAttribute("property") ?? meta.name, meta.content])
+        ),
+      }));
+      const url = ORIGIN + BASE_PATH + path;
+      const expect = (name, value) => {
+        if (!value || tags[name] !== value) throw new Error(`${name} is ${tags[name]}, not ${value}`);
+      };
+      expect("canonical", url);
+      expect("og:url", url);
+      expect("og:title", tags.title);
+      expect("og:description", tags.description);
+      expect("twitter:card", "summary_large_image");
+      const text = `${tags.title} ${tags.description}`;
+      if (/&#?\w+;/.test(text)) throw new Error(`This is escaped twice: ${text}`);
+
+      const image = tags["og:image"] ?? "";
+      if (!image.startsWith(`${ORIGIN}${BASE_PATH}/`)) throw new Error(`og:image is ${image}`);
+      const file = Buffer.from(await (await fetch(base + image.slice((ORIGIN + BASE_PATH).length))).arrayBuffer());
+      if (file.toString("latin1", 1, 4) !== "PNG") throw new Error(`${image} isn't a PNG`);
+      expect("og:image:width", String(file.readUInt32BE(16)));
+      expect("og:image:height", String(file.readUInt32BE(20)));
+    },
+    `${path} as a preview`,
+    { javaScriptEnabled: false }
+  );
+
+// These come first, because some of the others depend on time, and so on how busy Chrome is.
+const previews = await Promise.all(
+  ["/", "/repl/", ...pages.map(({ slug }) => `/docs/${slug}/`)].map(visitPreview)
+);
+const checks = await Promise.all([
   visit("/", (page) => page.getByText('"via":"websocket"').waitFor()),
   visit(
     "/",
@@ -63,8 +105,8 @@ const checks = [
       if (failures.length) throw new Error(`The example failed on ${failures[0]}`);
     })
   ),
-];
-const problems = (await Promise.all(checks)).reduce((sum, count) => sum + count, 0);
+]);
+const problems = [...previews, ...checks].reduce((sum, count) => sum + count, 0);
 
 await browser.close();
 await server.close();

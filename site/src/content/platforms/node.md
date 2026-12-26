@@ -1,6 +1,6 @@
 # Node
 
-You need Node 22 or later. Node has no WebSocket server, so install [ws](https://github.com/websockets/ws) for that one:
+Emitterware runs on Node 22 or later. Node has no WebSocket server of its own, so that one also needs [ws](https://github.com/websockets/ws).
 
 ```shell
 npm install @emitterware/core@2 @emitterware/http@2 @emitterware/websocket@2 ws@8

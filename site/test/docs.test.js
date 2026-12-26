@@ -128,4 +128,16 @@ describe("rendering", () => {
     expect(title).toBe("A");
     expect(headings.map(({ id }) => id)).toEqual(["b-c", "b-c-1"]);
   });
+
+  it("describes a page with the plain text of its first paragraph", async () => {
+    const markdown = "# A\n\nIt doesn't `use <b>` & [\"that\"](SPEC.md), or `&lt;`.\n\nB\n";
+    const { description } = await renderMarkdown(markdown, { source: "SPEC.md", base: "" });
+    expect(description).toBe('It doesn\'t use <b> & "that", or &lt;.');
+  });
+
+  // It is what search results and previews of links show, without what comes after it.
+  it.each(pages)("$slug has a description that ends", async ({ source }) => {
+    const { description } = await renderMarkdown(read(source), { source, base: "" });
+    expect(description).toMatch(/^[^\n]+\.$/);
+  });
 });
