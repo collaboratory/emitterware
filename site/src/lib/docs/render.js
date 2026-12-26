@@ -9,6 +9,10 @@ import { repositoryPath, sourceURL } from "./repository.js";
 const escape = (text) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
+/** Undoes what Marked escapes in text. */
+const unescape = (html) =>
+  html.replace(/&(lt|gt|quot|#39|amp);/g, (_, name) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[name]);
+
 /**
  * Renders a Markdown file from the repository. Its first heading is the title, and links to
  * other files lead to their pages here, or to GitHub if they have none.
@@ -60,7 +64,7 @@ export async function renderMarkdown(markdown, { source, base }) {
 
   const html = await marked.parse(markdown, { async: true });
   const [paragraph = ""] = html.match(/<p>.*?<\/p>/s) ?? [];
-  const description = paragraph.replace(/<[^>]*>/g, "");
+  const description = unescape(paragraph.replace(/<[^>]*>/g, ""));
   return { title, description, html, headings };
 }
 

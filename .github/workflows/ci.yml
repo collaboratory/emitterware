@@ -41,7 +41,9 @@ jobs:
   site:
     runs-on: ubuntu-latest
     env:
-      # GitHub Pages serves the site from here. With a domain of its own, this has to be empty.
+      # GitHub Pages serves the site from here. With a domain of its own, ORIGIN is that domain,
+      # and BASE_PATH has to be empty.
+      ORIGIN: https://${{ github.repository_owner }}.github.io
       BASE_PATH: /${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@v7

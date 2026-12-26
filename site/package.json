@@ -9,7 +9,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "smoke": "node build-tools/smoke.js"
+    "smoke": "node build-tools/smoke.js",
+    "social-card": "node build-tools/social-card.js"
   },
   "devDependencies": {
     "@emitterware/core": "workspace:^",

@@ -11,7 +11,8 @@ export default defineConfig({
       },
       // Set BASE_PATH to serve the site from a folder, such as "/emitterware". Paths are absolute,
       // so a page also works on a host that serves it without the slash at the end.
-      paths: { base: process.env.BASE_PATH ?? "", relative: false },
+      // Previews of links need whole addresses, so set ORIGIN to where the site is published.
+      paths: { base: process.env.BASE_PATH ?? "", origin: process.env.ORIGIN, relative: false },
       prerender: {
         // A link to the REPL holds a program after its "#", which isn't an element's id.
         handleMissingId({ path, id, message }) {

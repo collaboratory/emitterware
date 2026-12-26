@@ -1,4 +1,5 @@
 <script>
+  import Meta from "#lib/components/Meta.svelte";
   import { docs } from "#lib/links.js";
 
   let { data } = $props();
@@ -26,10 +27,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{data.title} · Emitterware</title>
-  <meta name="description" content={data.description} />
-</svelte:head>
+<Meta title="{data.title} · Emitterware" description={data.description} />
 
 <div class="page">
   <main id="main">
